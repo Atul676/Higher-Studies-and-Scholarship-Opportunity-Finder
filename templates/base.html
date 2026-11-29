@@ -36,6 +36,14 @@
             {% if current_user %}
               <li class="nav-item"><a class="nav-link {{ 'active' if ep and ep.startswith('applications.') }}" href="{{ url_for('applications.list_applications') }}">My applications</a></li>
             {% endif %}
+            {% if current_user %}
+              <li class="nav-item"><a class="nav-link {{ 'active' if ep == 'auth.profile' }}" href="{{ url_for('auth.profile') }}">Profile</a></li>
+              <li class="nav-item"><a class="nav-link {{ 'active' if ep == 'applications.documents' }}" href="{{ url_for('applications.documents') }}">Documents</a></li>
+              <li class="nav-item"><form method="post" action="{{ url_for('auth.logout') }}" class="nav-item"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="nav-link border-0 bg-transparent" type="submit">Log out</button></form></li>
+            {% else %}
+              <li class="nav-item"><a class="nav-link {{ 'active' if ep == 'auth.login' }}" href="{{ url_for('auth.login') }}">Log in</a></li>
+              <li class="nav-item"><a class="nav-link {{ 'active' if ep == 'auth.register' }}" href="{{ url_for('auth.register') }}">Register</a></li>
+            {% endif %}
           </ul>
         </div>
       </nav>

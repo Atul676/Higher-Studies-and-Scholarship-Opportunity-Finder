@@ -7,8 +7,11 @@ from datetime import date
 from flask import Flask, abort, render_template, request
 
 from database import country_counts, get_db
+from auth import auth_bp
 
 app = Flask(__name__)
+app.secret_key = os.environ.get('SECRET_KEY') or 'studyfinder-development-key-change-before-deploy'
+app.register_blueprint(auth_bp)
 
 PER_PAGE = 6
 DATA_LAST_UPDATED = "27 Nov 2026"      # change when you edit the CSV
