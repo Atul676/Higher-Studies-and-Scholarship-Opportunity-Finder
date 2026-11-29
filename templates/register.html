@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Create account - StudyFinder{% endblock %}
+{% block content %}
+<div class="container auth-wrap">
+  <div class="auth-card">
+    <span class="kind-ic"><i class="bi bi-stars"></i></span>
+    <h1>Create an account</h1>
+    <p class="text-muted">It takes a minute. You can then add your academic details.</p>
+    <form method="post" novalidate>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <div class="mb-3"><label class="form-label" for="full_name">Full name</label>
+        <div class="field-icon"><i class="bi bi-person lead-ic"></i><input class="form-control" id="full_name" name="full_name" value="{{ form.get('full_name', '') }}" required autofocus></div></div>
+      <div class="mb-3"><label class="form-label" for="email">Email</label>
+        <div class="field-icon"><i class="bi bi-envelope lead-ic"></i><input class="form-control" type="email" id="email" name="email" value="{{ form.get('email', '') }}" required></div></div>
+      <div class="mb-3"><label class="form-label" for="password">Password</label>
+        <div class="field-icon"><i class="bi bi-lock lead-ic"></i><input class="form-control" type="password" id="password" name="password" minlength="6" required>
+          <button type="button" class="peek" data-peek="password" aria-label="Show password"><i class="bi bi-eye"></i></button></div>
+        <div class="form-text">At least 6 characters.</div></div>
+      <div class="mb-4"><label class="form-label" for="confirm">Repeat password</label>
+        <div class="field-icon"><i class="bi bi-lock lead-ic"></i><input class="form-control" type="password" id="confirm" name="confirm" required></div>
+        <div class="form-text" id="confirmMsg" aria-live="polite"></div></div>
+      <button class="btn btn-brand w-100" type="submit">Create account</button>
+    </form>
+    <p class="text-center text-muted mt-3 mb-0 small">Already registered? <a href="{{ url_for('auth.login') }}">Log in</a></p>
+  </div>
+</div>
+{% endblock %}
