@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}My applications - StudyFinder{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h1 fs-2 mb-0">My applications</h1>
+    <a href="{{ url_for('applications.documents') }}" class="btn btn-outline-brand btn-sm px-3"><i class="bi bi-folder2-open me-2"></i>My documents</a>
+  </div>
+
+  <div class="d-flex flex-wrap gap-2 mb-4" role="group" aria-label="Filter by status">
+    <a href="{{ url_for('applications.list_applications') }}" class="btn btn-sm {{ 'btn-brand' if not current else 'btn-outline-brand' }}">All ({{ total }})</a>
+    {% for s in statuses %}
+      <a href="{{ url_for('applications.list_applications', status=s) }}" class="btn btn-sm {{ 'btn-brand' if current == s else 'btn-outline-brand' }}">{{ s }} ({{ counts.get(s, 0) }})</a>
+    {% endfor %}
+  </div>
+
+  {% if rows %}
+    <div class="d-grid gap-3">
+      {% for r in rows %}
+        {% set left = days_left(r.deadline) %}
+        <div class="panel d-flex flex-wrap justify-content-between align-items-center gap-3">
+          <div>
+            <div class="d-flex flex-wrap gap-2 mb-1">
+              <span class="chip chip-{{ r.type }}">{{ r.type }}</span>
+              <span class="chip chip-funded">{{ r.status }}</span>
+              {% if left is not none and left < 0 %}<span class="chip chip-expired">Deadline passed</span>
+              {% elif left is not none and left <= 60 %}<span class="chip chip-closing">{{ left }} days left</span>{% endif %}
+            </div>
+            <h2 class="h5 mb-1"><a href="{{ url_for('applications.application_detail', app_id=r.id) }}">{{ r.title }}</a></h2>
+            <div class="text-muted small">{{ r.institution }}, {{ r.country }} &middot; Deadline: {{ r.deadline or 'Not given' }}</div>
+            {% if r.notes %}<p class="small mb-0 mt-2">{{ r.notes|truncate(120) }}</p>{% endif %}
+          </div>
+          <a href="{{ url_for('applications.application_detail', app_id=r.id) }}" class="btn btn-brand btn-sm px-3">Open</a>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="panel text-center">
+      {% if total %}
+        <p class="mb-0">No applications with the status "{{ current }}".</p>
+      {% else %}
+        <p class="mb-3">You have not saved any opportunities yet.</p>
+        <a href="{{ url_for('search') }}" class="btn btn-brand px-4">Browse opportunities</a>
+      {% endif %}
+    </div>
+  {% endif %}
+</div>
+{% endblock %}
