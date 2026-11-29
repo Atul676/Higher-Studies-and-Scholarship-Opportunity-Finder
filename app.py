@@ -195,5 +195,9 @@ def detail(opp_id):
 
 
 
+# ---------- Application tracking and document upload (routes are in applications.py) ----------
+from applications import applications_bp
+app.register_blueprint(applications_bp)
+
 if __name__ == "__main__":
     app.run(debug=True)

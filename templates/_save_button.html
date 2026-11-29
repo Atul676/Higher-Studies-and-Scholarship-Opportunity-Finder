@@ -1,0 +1,14 @@
+{# Save button. Include it where a variable called "oid" (opportunity id) is set.
+   Optional: set "wide" to true for a full-width button (detail page). #}
+{% set wide = wide|default(false) %}
+{% if not current_user %}
+  <a href="{{ url_for('auth.login', next=request.full_path.rstrip('?')) }}" class="btn {{ 'btn-outline-brand w-100 mb-2' if wide else 'btn-outline-brand btn-sm px-2' }}" title="Log in to save this opportunity"><i class="bi bi-bookmark"></i>{% if wide %}<span class="ms-2">Log in to save</span>{% else %}<span class="visually-hidden">Log in to save</span>{% endif %}</a>
+{% elif oid in saved_ids %}
+  <a href="{{ url_for('applications.list_applications') }}" class="btn {{ 'btn-outline-brand w-100 mb-2' if wide else 'btn-outline-brand btn-sm px-2' }}" title="Saved. View my applications"><i class="bi bi-bookmark-check-fill"></i>{% if wide %}<span class="ms-2">Saved to my applications</span>{% else %}<span class="visually-hidden">Saved</span>{% endif %}</a>
+{% else %}
+  <form method="post" action="{{ url_for('applications.save', opp_id=oid) }}" class="{{ 'mb-2' if wide else 'd-inline' }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input type="hidden" name="next" value="{{ request.full_path.rstrip('?') }}">
+    <button type="submit" class="btn {{ 'btn-brand w-100' if wide else 'btn-outline-brand btn-sm px-2' }}" title="Save to my applications"><i class="bi bi-bookmark-plus"></i>{% if wide %}<span class="ms-2">Save to my applications</span>{% else %}<span class="visually-hidden">Save</span>{% endif %}</button>
+  </form>
+{% endif %}
