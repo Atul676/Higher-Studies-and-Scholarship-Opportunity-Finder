@@ -33,6 +33,9 @@
             <li class="nav-item"><a class="nav-link {{ 'active' if ep == 'search' and tp == 'scholarship' }}" href="{{ url_for('search', type='scholarship') }}">Scholarships</a></li>
             <li class="nav-item"><a class="nav-link {{ 'active' if ep == 'search' and tp == 'research' }}" href="{{ url_for('search', type='research') }}">Research positions</a></li>
             <li class="nav-item"><a class="nav-link {{ 'active' if ep == 'study_map' }}" href="{{ url_for('study_map') }}">Destination map</a></li>
+            {% if current_user %}
+              <li class="nav-item"><a class="nav-link {{ 'active' if ep and ep.startswith('applications.') }}" href="{{ url_for('applications.list_applications') }}">My applications</a></li>
+            {% endif %}
           </ul>
         </div>
       </nav>

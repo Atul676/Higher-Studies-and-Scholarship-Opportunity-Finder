@@ -14,6 +14,7 @@
       <div class="inst-name">{{ o.institution }}</div>
       <div class="d-flex gap-1 flex-shrink-0">
         <span class="chip chip-{{ o.type }}">{{ o.type }}</span>
+        {% set oid = o.id %}{% include "_save_button.html" %}
       </div>
     </div>
     <h3 class="opp-title"><a href="{{ url_for('detail', opp_id=o.id) }}">{{ o.title }}</a></h3>

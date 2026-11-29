@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}My documents - StudyFinder{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <nav class="crumbs mb-3" aria-label="Breadcrumb"><a href="{{ url_for('home') }}">Home</a><a href="{{ url_for('applications.list_applications') }}">My applications</a></nav>
+  <h1 class="h1 fs-2 mb-4">My documents</h1>
+
+  <div class="row g-4">
+    <div class="col-lg-5">
+      <div class="panel">
+        <h2 class="h5">Upload a document</h2>
+        <form method="post" action="{{ url_for('applications.upload_document') }}" enctype="multipart/form-data">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <div class="mb-3">
+            <label class="form-label" for="doc_type">Type</label>
+            <select class="form-select" id="doc_type" name="doc_type" required>
+              {% for key, label in doc_types.items() %}<option value="{{ key }}">{{ label }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="file">File</label>
+            <input class="form-control" type="file" id="file" name="file" accept=".pdf,.doc,.docx,.png,.jpg,.jpeg" required>
+            <div class="form-text">PDF, DOC, DOCX, PNG or JPG, up to 5 MB.</div>
+          </div>
+          <button type="submit" class="btn btn-brand px-4">Upload</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="col-lg-7">
+      <div class="panel">
+        <h2 class="h5">Your files</h2>
+        {% if docs %}
+          <ul class="list-unstyled mb-0">
+            {% for d in docs %}
+              <li class="d-flex justify-content-between align-items-center gap-2 py-2 border-bottom">
+                <span><b>{{ doc_types[d.doc_type] if d.doc_type in doc_types else d.doc_type }}</b><br><span class="small text-muted">{{ d.original_name }}</span></span>
+                <span class="d-flex gap-2">
+                  <a href="{{ url_for('applications.download_document', doc_id=d.id) }}" class="btn btn-outline-brand btn-sm">Download</a>
+                  <form method="post" action="{{ url_for('applications.delete_document', doc_id=d.id) }}" onsubmit="return confirm('Delete this document?');">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <button type="submit" class="btn btn-outline-secondary btn-sm">Delete</button>
+                  </form>
+                </span>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="text-muted mb-0">No documents uploaded yet.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
