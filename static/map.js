@@ -25,7 +25,7 @@
     svg.append("defs").append("marker")
       .attr("id", "arrowHead").attr("viewBox", "0 0 10 10").attr("refX", 6).attr("refY", 5)
       .attr("markerWidth", 6).attr("markerHeight", 6).attr("orient", "auto")
-      .append("path").attr("d", "M 0 0 L 10 5 L 0 10 z").attr("fill", "#e5365b");
+      .append("path").attr("d", "M 0 0 L 10 5 L 0 10 z").attr("fill", "#7F5D99");
     svg.append("rect").attr("width", W).attr("height", H).attr("class", "ocean");
 
     const view = svg.append("g");                       // everything inside here zooms

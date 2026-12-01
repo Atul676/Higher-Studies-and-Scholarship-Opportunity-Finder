@@ -1,4 +1,5 @@
-// StudyFinder discovery interactions: header, filters, search, reveals, and listing covers.
+// StudyFinder interactions: header elevation, live filters, search shortcut,
+// password peek, confirm-password check, submit feedback, flash auto-dismiss.
 (function () {
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -27,6 +28,40 @@
     });
   }
 
+  // Show / hide password.
+  $$("[data-peek]").forEach((btn) => {
+    const input = document.getElementById(btn.dataset.peek);
+    btn.addEventListener("click", () => {
+      const show = input.type === "password";
+      input.type = show ? "text" : "password";
+      btn.setAttribute("aria-label", show ? "Hide password" : "Show password");
+      btn.innerHTML = `<i class="bi bi-eye${show ? "-slash" : ""}"></i>`;
+    });
+  });
+
+  // Live "passwords match" hint on the register form.
+  const pw = $("#password"), confirm = $("#confirm"), msg = $("#confirmMsg");
+  if (pw && confirm && msg) {
+    const check = () => {
+      if (!confirm.value) { msg.textContent = ""; return; }
+      const ok = pw.value === confirm.value;
+      msg.textContent = ok ? "Passwords match." : "Passwords do not match yet.";
+      msg.style.color = ok ? "var(--lagoon)" : "var(--rose-ink)";
+    };
+    pw.addEventListener("input", check);
+    confirm.addEventListener("input", check);
+  }
+
+  // Spinner on the submit button, and no double submits.
+  $$("form[method=post]").forEach((form) => {
+    form.addEventListener("submit", () => {
+      const btn = $("button[type=submit].btn", form);
+      if (!btn || form.dataset.busy) return;
+      form.dataset.busy = "1";
+      btn.classList.add("is-loading");
+    });
+  });
+
   // Flash messages close themselves after 6 seconds.
   $$("#flash .alert").forEach((el) => {
     setTimeout(() => window.bootstrap && bootstrap.Alert.getOrCreateInstance(el).close(), 6000);
@@ -35,15 +70,8 @@
   // ---------- v3 ----------
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  // Header slides away when scrolling down and returns when scrolling up.
-  if (header) {
-    let lastY = window.scrollY;
-    window.addEventListener("scroll", () => {
-      const y = window.scrollY, open = $("#menu.show");
-      header.classList.toggle("is-hidden", y > lastY && y > 220 && !open);
-      lastY = y;
-    }, { passive: true });
-  }
+  // Keep primary navigation available while browsing long result lists.
+  if (header) header.classList.remove("is-hidden");
 
   // Elements fade and rise into view once, staggered by --d.
   const reveal = $$("[data-reveal]");
@@ -90,17 +118,15 @@
     saveCache();
     return wikiCache[title];
   }
-  const preview = (site) => site ? "https://s0.wp.com/mshots/v1/" + encodeURIComponent(site) + "?w=800&h=500" : null;
-
   function loadCover(box) {
     const img = $(".cover-photo", box), credit = $(".cover-credit", box);
     if (!img) return;
     const sources = [];
-    const show = (label) => {
+    const show = (label, sourceUrl) => {
       img.classList.add("is-loaded");
-      img.classList.toggle("is-logo", img.naturalWidth < 500 || img.naturalWidth / img.naturalHeight > 2.6);
+      img.classList.toggle("is-logo", img.naturalWidth < 300 || img.naturalWidth / img.naturalHeight > 4.5);
       box.classList.add("has-photo");
-      if (label && credit) { credit.textContent = label; credit.hidden = false; }
+      if (label && credit) { credit.textContent = label; credit.href = sourceUrl || "#"; credit.hidden = false; }
     };
     const next = async () => {
       img.classList.remove("is-loaded"); box.classList.remove("has-photo");
@@ -108,20 +134,19 @@
       if (!s) return;
       const found = await s();
       if (!found) return next();
-      img.onload = () => (img.naturalWidth > 40 ? show(found.label) : next());
+      const imageSrc = found.src;
+      img.onload = () => (img.naturalWidth > 40 ? show(found.label, found.page || imageSrc) : next());
       img.onerror = next;
-      img.src = found.src;
+      img.src = imageSrc;
     };
     if (img.getAttribute("src")) {                         // own or official photo from the server
-      sources.push(async () => wikiPhoto(box.dataset.wiki).then((w) => w && { src: w.src, label: "Photo: Wikipedia" }));
-      sources.push(async () => ({ src: preview(box.dataset.site), label: "Official website" }));
+      sources.push(async () => wikiPhoto(box.dataset.wiki).then((w) => w && { src: w.src, page: w.page, label: "Photo: Wikipedia" }));
       img.onerror = next;
       if (img.complete && !img.naturalWidth) next();
-      else if (img.complete) show("");
-      else img.onload = () => show("");
+      else if (img.complete) show("Photo source", box.dataset.wiki ? "https://en.wikipedia.org/wiki/" + encodeURIComponent(box.dataset.wiki.replace(/ /g, "_")) : "#");
+      else img.onload = () => show("Photo source", box.dataset.wiki ? "https://en.wikipedia.org/wiki/" + encodeURIComponent(box.dataset.wiki.replace(/ /g, "_")) : "#");
     } else {
-      sources.push(async () => wikiPhoto(box.dataset.wiki).then((w) => w && { src: w.src, label: "Photo: Wikipedia" }));
-      sources.push(async () => box.dataset.site ? { src: preview(box.dataset.site), label: "Official website" } : null);
+      sources.push(async () => wikiPhoto(box.dataset.wiki).then((w) => w && { src: w.src, page: w.page, label: "Photo: Wikipedia" }));
       next();
     }
   }
@@ -133,3 +158,17 @@
     covers.forEach((c) => lo.observe(c));
   } else covers.forEach(loadCover);
 })();
+document.addEventListener("DOMContentLoaded", () => {
+  const select = document.getElementById("undergraduate_program");
+  const other = document.getElementById("undergraduate_program_other");
+  if (!select || !other) return;
+  const syncOther = () => {
+    const active = select.value === "Other";
+    other.hidden = !active;
+    other.disabled = !active;
+    other.required = active;
+
+  };
+  select.addEventListener("change", syncOther);
+  syncOther();
+});
