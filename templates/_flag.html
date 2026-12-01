@@ -10,5 +10,5 @@
 <img class="cover-photo{{ ' is-loaded' if cv.image or cv.official }}" alt="" loading="lazy" decoding="async" {% if cv.image or cv.official %}src="{{ cv.image or cv.official }}"{% endif %}>
 <span class="crest">{{ cv.initials }}</span>
 {% if cv.flag_small %}<img class="flag-badge" src="{{ cv.flag_small }}" alt="Flag of {{ country }}">{% endif %}
-<span class="cover-credit" hidden></span>
+<a class="cover-credit" href="#" target="_blank" rel="noopener noreferrer" hidden></a>
 {%- endmacro %}

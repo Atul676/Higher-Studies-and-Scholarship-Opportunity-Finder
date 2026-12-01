@@ -28,15 +28,17 @@
 
         <h2 class="h4 mt-4">Eligibility</h2>
         <ul class="req">
-          <li><i class="bi bi-percent"></i><span>Minimum marks</span><b>{{ (opp.min_gpa_percent|int ~ '%') if opp.min_gpa_percent else 'Not stated' }}</b></li>
-          <li><i class="bi bi-translate"></i><span>English (IELTS)</span><b>{{ opp.min_english if opp.min_english else 'Not stated' }}</b></li>
+          <li><i class="bi bi-percent"></i><span>Minimum CGPA equivalent</span><b>{{ (opp.min_gpa_percent|int ~ '%') if opp.min_gpa_percent else 'Not stated' }}</b></li>
+          <li><i class="bi bi-translate"></i><span>English requirement</span><b>{{ opp.min_english if opp.min_english else 'Not stated' }}</b></li>
           <li><i class="bi bi-globe2"></i><span>Open to</span><b>{{ opp.eligible_countries or 'All nationalities' }}</b></li>
         </ul>
+        {# Person A: the match score box goes here #}
       </div>
     </div>
 
     <div class="col-lg-4">
       <div class="panel filter-sticky">
+        {% set oid = opp.id %}{% include '_save_button.html' with context %}
         <h2 class="h4 mb-3">Key facts</h2>
         <ul class="facts mb-3">
           <li><span>Degree</span><span>{{ opp.degree_level }}</span></li>
