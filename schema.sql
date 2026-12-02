@@ -7,7 +7,7 @@ DROP TABLE IF EXISTS student_profiles;
 DROP TABLE IF EXISTS users;
 DROP TABLE IF EXISTS opportunities;
 
--- Person B: filled from data/opportunities.csv (read-only for the website)
+-- Filled from data/opportunities.csv (read-only for the website)
 CREATE TABLE opportunities (
     id               INTEGER PRIMARY KEY AUTOINCREMENT,
     type             TEXT NOT NULL CHECK (type IN ('programme','scholarship','research')),
@@ -27,7 +27,7 @@ CREATE TABLE opportunities (
     official_url     TEXT NOT NULL
 );
 
--- Person A
+-- Student accounts and profiles
 CREATE TABLE users (
     id            INTEGER PRIMARY KEY AUTOINCREMENT,
     email         TEXT NOT NULL UNIQUE,
@@ -46,7 +46,7 @@ CREATE TABLE student_profiles (
     citizenship TEXT,
     target_country TEXT
 );
--- Person C
+-- Saved applications and uploaded documents
 CREATE TABLE applications (
     id             INTEGER PRIMARY KEY AUTOINCREMENT,
     user_id        INTEGER NOT NULL REFERENCES users(id),

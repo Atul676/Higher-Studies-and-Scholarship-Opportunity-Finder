@@ -67,7 +67,7 @@
     setTimeout(() => window.bootstrap && bootstrap.Alert.getOrCreateInstance(el).close(), 6000);
   });
 
-  // ---------- v3 ----------
+  // ---------- Reveal, counters, and cover photos ----------
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   // Keep primary navigation available while browsing long result lists.
@@ -173,7 +173,7 @@ document.addEventListener("DOMContentLoaded", () => {
   syncOther();
 });
 
-// Orchard scroll path: the decorative line on the home page draws itself as you scroll.
+// Scroll path: the decorative line on the home page draws itself as you scroll.
 document.addEventListener("DOMContentLoaded", () => {
   const path = document.getElementById("journeyPath");
   if (!path || !path.getTotalLength || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -187,4 +187,57 @@ document.addEventListener("DOMContentLoaded", () => {
   window.addEventListener("scroll", draw, { passive: true });
   window.addEventListener("resize", draw);
   draw();
+});
+
+
+// Scroll progress bar, card 3D tilt + spotlight glow, and live password strength gate.
+document.addEventListener("DOMContentLoaded", () => {
+  const tracker = document.getElementById("scroll-tracker");
+  if (tracker) {
+    const updateTracker = () => {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+      tracker.style.transform = `scaleX(${pct})`;
+    };
+    window.addEventListener("scroll", updateTracker, { passive: true });
+    window.addEventListener("resize", updateTracker);
+    updateTracker();
+  }
+
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!reduceMotion) {
+    document.querySelectorAll(".tilt-card").forEach((card) => {
+      card.addEventListener("mousemove", (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        card.style.setProperty("--mouse-x", `${x}px`);
+        card.style.setProperty("--mouse-y", `${y}px`);
+        const rx = ((y - rect.height / 2) / (rect.height / 2)) * -4;
+        const ry = ((x - rect.width / 2) / (rect.width / 2)) * 4;
+        card.style.transform = `perspective(1000px) rotateX(${rx}deg) rotateY(${ry}deg) scale3d(1.012,1.012,1.012)`;
+      });
+      card.addEventListener("mouseleave", () => {
+        card.style.transform = "perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1,1,1)";
+      });
+    });
+  }
+
+  const pwField = document.getElementById("password");
+  const pwRules = {
+    pwLen: (v) => v.length >= 6,
+    pwUpper: (v) => /[A-Z]/.test(v),
+    pwSymbol: (v) => /[!@#$%^&*(),.?":{}|<>_\-+=\[\]\\\/~`]/.test(v),
+  };
+  if (pwField && document.getElementById("pwRules")) {
+    const updatePwRules = () => {
+      const val = pwField.value;
+      Object.entries(pwRules).forEach(([id, test]) => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle("pass", test(val));
+      });
+    };
+    pwField.addEventListener("input", updatePwRules);
+    updatePwRules();
+  }
 });

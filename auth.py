@@ -1,4 +1,5 @@
-"""Person A: register, login, logout and student profile."""
+"""Register, login, logout and student profile."""
+import re
 import secrets
 import sqlite3
 from functools import wraps
@@ -81,6 +82,10 @@ def register():
             error = "Please enter a valid email."
         elif len(password) < 6:
             error = "Password must be at least 6 characters."
+        elif not re.search(r"[A-Z]", password):
+            error = "Password needs at least one uppercase letter."
+        elif not re.search(r'[!@#$%^&*(),.?":{}|<>_\-+=\[\]\\\/~`]', password):
+            error = "Password needs at least one symbol (e.g. !@#$%)."
         elif password != confirm:
             error = "Passwords do not match."
 

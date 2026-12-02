@@ -14,7 +14,7 @@
   const toMap = (n) => NAME_FIX[n] || n;
   const toData = (n) => Object.keys(NAME_FIX).find((k) => NAME_FIX[k] === n) || n;
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const C = { ocean0: "#C4A4DA", ocean1: "#5A3A7A", land: "#f4ecf8", dest: "#7F5D99", destHot: "#5A3A7A", line: "rgba(196,164,218,.85)", border: "rgba(90,58,122,.28)" };
+  const C = { ocean0: "#5672C4", ocean1: "#3C59A9", land: "#F5F7FA", dest: "#00B5BA", destHot: "#00696C", line: "rgba(255,255,255,.85)", border: "rgba(60,89,169,.28)" };
 
   d3.json("https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json").then((world) => {
     const countries = topojson.feature(world, world.objects.countries).features.filter((f) => f.properties.name !== "Antarctica");
@@ -36,6 +36,9 @@
     const projection = d3.geoOrthographic().clipAngle(90).precision(0.4);
     const path = d3.geoPath(projection, ctx);
     const sphere = { type: "Sphere" }, grid = d3.geoGraticule10();
+    const planePath = typeof Path2D !== "undefined"
+      ? new Path2D("M0,-9 L3,-2 L11,2 L11,4 L3,2 L2,8 L5,10 L5,11 L0,10 L-5,11 L-5,10 L-2,8 L-3,2 L-11,4 L-11,2 L-3,-2 Z")
+      : null;
     let rot = [-origin[0] + 10, -22], size = 0, hover = null, dragging = false, visible = true, last = performance.now(), raf = 0;
 
     function resize() {
@@ -59,21 +62,38 @@
       ctx.beginPath(); path(borders); ctx.strokeStyle = C.border; ctx.lineWidth = 0.6; ctx.stroke();
       ctx.beginPath(); path(home); ctx.fillStyle = "#ffffff"; ctx.fill();
 
-      // routes: dashed great-circle lines with a dot travelling along each
+      // routes: dashed great-circle lines with a flight travelling along each
       ctx.lineWidth = 1.6; ctx.strokeStyle = C.line; ctx.setLineDash([5, 6]); ctx.lineDashOffset = -t * 0.02;
       dests.forEach((d) => { ctx.beginPath(); path({ type: "LineString", coordinates: [origin, d.c] }); ctx.stroke(); });
       ctx.setLineDash([]);
       const centre = [-rot[0], -rot[1]];
       dests.forEach((d, i) => {
-        const p = d3.geoInterpolate(origin, d.c)(((t / 5200) + i * 0.17) % 1);
+        const u = ((t / 5200) + i * 0.17) % 1;
+        const interp = d3.geoInterpolate(origin, d.c);
+        const p = interp(u);
         if (d3.geoDistance(p, centre) > Math.PI / 2) return;
         const [x, y] = projection(p);
-        ctx.beginPath(); ctx.arc(x, y, 3.2, 0, 6.283); ctx.fillStyle = "#fff"; ctx.shadowColor = "#fff"; ctx.shadowBlur = 8; ctx.fill(); ctx.shadowBlur = 0;
+        if (planePath) {
+          const forward = u < 0.99;
+          const [qx, qy] = projection(interp(forward ? u + 0.01 : u - 0.01));
+          const angle = Math.atan2(forward ? qy - y : y - qy, forward ? qx - x : x - qx) + Math.PI / 2;
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.rotate(angle);
+          ctx.scale(0.55, 0.55);
+          ctx.fillStyle = "#fff";
+          ctx.shadowColor = "#00B5BA";
+          ctx.shadowBlur = 8;
+          ctx.fill(planePath);
+          ctx.restore();
+        } else {
+          ctx.beginPath(); ctx.arc(x, y, 3.2, 0, 6.283); ctx.fillStyle = "#fff"; ctx.shadowColor = "#fff"; ctx.shadowBlur = 8; ctx.fill(); ctx.shadowBlur = 0;
+        }
       });
       if (d3.geoDistance(origin, centre) < Math.PI / 2) {
         const [x, y] = projection(origin), pulse = ((t / 1600) % 1);
         ctx.beginPath(); ctx.arc(x, y, 4 + pulse * 14, 0, 6.283); ctx.strokeStyle = `rgba(255,255,255,${0.8 - pulse * 0.8})`; ctx.lineWidth = 2; ctx.stroke();
-        ctx.beginPath(); ctx.arc(x, y, 4.5, 0, 6.283); ctx.fillStyle = "#5A3A7A"; ctx.fill();
+        ctx.beginPath(); ctx.arc(x, y, 4.5, 0, 6.283); ctx.fillStyle = "#3C59A9"; ctx.fill();
       }
     }
 
