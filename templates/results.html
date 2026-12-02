@@ -6,12 +6,6 @@
   <div class="container">
     <h1>{{ total }} {{ 'opportunity' if total == 1 else 'opportunities' }}{% if args.get('q') %} for "{{ args.q }}"{% endif %}</h1>
     {% if total %}<p class="text-muted small mb-3">Showing {{ (page - 1) * 6 + 1 }}–{{ [page * 6, total]|min }} of {{ total }} opportunities</p>{% endif %}
-    <nav class="seg" aria-label="Opportunity type">
-      <a href="{{ url_for('search', **tab_args) }}" class="{{ 'active' if not args.get('type') }}">All <small>({{ type_counts.values()|sum }})</small></a>
-      {% for key, label in [('programme','Programmes'), ('scholarship','Scholarships'), ('research','Research')] %}
-        <a href="{{ url_for('search', type=key, **tab_args) }}" class="{{ 'active' if args.get('type') == key }}">{{ label }} <small>({{ type_counts.get(key, 0) }})</small></a>
-      {% endfor %}
-    </nav>
   </div>
 </div>
 

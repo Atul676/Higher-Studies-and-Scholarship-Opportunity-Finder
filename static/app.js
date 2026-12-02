@@ -233,19 +233,3 @@ document.addEventListener("DOMContentLoaded", () => {
   select.addEventListener("change", syncOther);
   syncOther();
 });
-
-// Orchard scroll path: the decorative line on the home page draws itself as you scroll.
-document.addEventListener("DOMContentLoaded", () => {
-  const path = document.getElementById("journeyPath");
-  if (!path || !path.getTotalLength || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const len = path.getTotalLength();
-  path.style.strokeDasharray = len + " " + len;
-  const draw = () => {
-    const max = document.documentElement.scrollHeight - window.innerHeight;
-    const pct = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
-    path.style.strokeDashoffset = len - len * pct;
-  };
-  window.addEventListener("scroll", draw, { passive: true });
-  window.addEventListener("resize", draw);
-  draw();
-});

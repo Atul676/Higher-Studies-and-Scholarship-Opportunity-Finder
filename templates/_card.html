@@ -28,7 +28,7 @@
 
     <p class="opp-desc">{{ desc }}</p>
 
-    <div class="d-flex flex-wrap gap-2 align-items-center">
+    <div class="d-flex flex-wrap gap-2 align-items-center opp-actions">
       <a href="{{ url_for('detail', opp_id=o.id) }}" class="btn btn-brand btn-sm px-3">View details</a>
       <a href="{{ o.official_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-brand btn-sm px-3">Official website<i class="bi bi-box-arrow-up-right ms-2"></i></a>
       <button type="button" class="btn btn-outline-secondary btn-sm px-3 compare-toggle" data-compare='{{ {'id': o.id, 'title': o.title, 'institution': o.institution, 'country': o.country, 'degree': o.degree_level, 'subject': o.subject, 'funding': o.funding_type, 'amount': o.funding_amount, 'deadline': o.deadline, 'url': url_for("detail", opp_id=o.id)}|tojson|forceescape }}' aria-pressed="false"><i class="bi bi-columns-gap me-1"></i><span>Compare</span></button>

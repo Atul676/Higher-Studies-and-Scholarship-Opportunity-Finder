@@ -29,6 +29,7 @@
         </button>
         <div class="collapse navbar-collapse" id="menu">
           <ul class="navbar-nav ms-md-3 me-auto">
+            <li class="nav-item"><a class="nav-link {{ 'active' if ep == 'search' and not tp }}" href="{{ url_for('search') }}">All opportunities</a></li>
             <li class="nav-item"><a class="nav-link {{ 'active' if ep == 'search' and tp == 'programme' }}" href="{{ url_for('search', type='programme') }}">Programmes</a></li>
             <li class="nav-item"><a class="nav-link {{ 'active' if ep == 'search' and tp == 'scholarship' }}" href="{{ url_for('search', type='scholarship') }}">Scholarships</a></li>
             <li class="nav-item"><a class="nav-link {{ 'active' if ep == 'search' and tp == 'research' }}" href="{{ url_for('search', type='research') }}">Research positions</a></li>
