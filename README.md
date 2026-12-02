@@ -33,3 +33,7 @@ The CSV rows marked SAMPLE DATA must be checked against the official websites be
 - The home globe uses the same D3 CDN as the map and falls back to hiding itself offline.
 - Opportunity comparison stores up to three selections in this browser only; it does not add them to the student account.
 - Replace the development `SECRET_KEY` with a private environment variable before deploying publicly.
+
+## Compare opportunities
+
+On the search results page, select **Compare** on two or three listings. The shortlist stays in the current browser while you browse other result pages. Choose **Compare now** to review each opportunity side by side, or **Clear** to start over. Comparison selections are stored in browser local storage and are not synced to an account or another device.
