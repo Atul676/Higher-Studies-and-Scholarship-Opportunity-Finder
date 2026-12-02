@@ -240,4 +240,89 @@ document.addEventListener("DOMContentLoaded", () => {
     pwField.addEventListener("input", updatePwRules);
     updatePwRules();
   }
+
+  // Expressive typography: staggered word entrance on the hero headline.
+  const heroStage = document.querySelector(".hero-stage");
+  const heroTitle = heroStage ? heroStage.querySelector("h1") : null;
+  if (heroStage && heroTitle && !reduceMotion) {
+    const words = heroTitle.textContent.trim().split(/\s+/);
+    heroTitle.setAttribute("aria-label", heroTitle.textContent.trim());
+    heroTitle.textContent = "";
+    words.forEach((word, idx) => {
+      const clip = document.createElement("span");
+      clip.className = "hero-word-clip";
+      clip.setAttribute("aria-hidden", "true");
+      const span = document.createElement("span");
+      span.className = "hero-word";
+      span.style.setProperty("--wd", `${idx * 45}ms`);
+      span.textContent = word;
+      clip.appendChild(span);
+      heroTitle.appendChild(clip);
+      if (idx < words.length - 1) heroTitle.appendChild(document.createTextNode(" "));
+    });
+    requestAnimationFrame(() => heroStage.classList.add("is-typed"));
+  } else if (heroStage) {
+    heroStage.classList.add("is-typed");
+  }
+
+  // Scrollytelling parallax + interactive 3D globe cursor tilt.
+  const globeWrap = document.getElementById("globeWrap");
+  if (heroStage && globeWrap && !reduceMotion) {
+    let gx = 0;
+    let gy = 0;
+    let scrollShift = 0;
+    const applyGlobeTransform = () => {
+      globeWrap.style.transform =
+        `perspective(900px) translate3d(0, ${scrollShift.toFixed(1)}px, 0) rotateX(${gx.toFixed(2)}deg) rotateY(${gy.toFixed(2)}deg)`;
+    };
+    heroStage.addEventListener("mousemove", (e) => {
+      const rect = heroStage.getBoundingClientRect();
+      const nx = (e.clientX - rect.left) / rect.width - 0.5;
+      const ny = (e.clientY - rect.top) / rect.height - 0.5;
+      gx = -ny * 7;
+      gy = nx * 7;
+      applyGlobeTransform();
+    });
+    heroStage.addEventListener("mouseleave", () => {
+      gx = 0;
+      gy = 0;
+      applyGlobeTransform();
+    });
+    const onParallaxScroll = () => {
+      scrollShift = Math.min(28, window.scrollY * 0.06);
+      applyGlobeTransform();
+    };
+    window.addEventListener("scroll", onParallaxScroll, { passive: true });
+    onParallaxScroll();
+  }
+
+  // Magnetic micro-interaction on the hero search CTA button.
+  const heroGo = document.querySelector(".sp-go");
+  if (heroGo && !reduceMotion) {
+    heroGo.addEventListener("mousemove", (e) => {
+      const r = heroGo.getBoundingClientRect();
+      const dx = (e.clientX - (r.left + r.width / 2)) * 0.14;
+      const dy = (e.clientY - (r.top + r.height / 2)) * 0.14;
+      heroGo.style.transform = `translate3d(${dx.toFixed(1)}px, ${(dy - 2).toFixed(1)}px, 0) scale(1.02)`;
+    });
+    heroGo.addEventListener("mouseleave", () => {
+      heroGo.style.transform = "";
+    });
+  }
+
+  // Smooth page transitions for internal same-origin navigation.
+  if (!reduceMotion) {
+    window.addEventListener("pageshow", () => document.body.classList.remove("is-leaving"));
+    document.addEventListener("click", (e) => {
+      if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const link = e.target.closest("a[href]");
+      if (!link) return;
+      const href = link.getAttribute("href");
+      if (!href || href.startsWith("#") || link.dataset.bsToggle || link.target === "_blank" || link.hasAttribute("download")) return;
+      if (link.origin !== window.location.origin || !/^https?:$/.test(link.protocol)) return;
+      e.preventDefault();
+      document.body.classList.add("is-leaving");
+      setTimeout(() => { window.location.href = link.href; }, 160);
+    });
+  }
 });

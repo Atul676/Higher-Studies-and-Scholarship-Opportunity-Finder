@@ -40,7 +40,7 @@
       <div class="globe-wrap is-empty" id="globeWrap" data-rise style="--i:2" aria-label="Interactive globe. Drag to rotate, click a highlighted country to see its listings.">
         <canvas id="globe" role="img" aria-label="Globe with flight routes from India to study destinations"></canvas>
         <div class="globe-tip" id="globeTip" hidden></div>
-        <div class="globe-hint">Drag to spin. Click a Dark Purple Country.</div>
+        <div class="globe-hint">Drag to spin. Click a Greenish blue Country.</div>
       </div>
     </div>
   </section>
@@ -115,7 +115,7 @@
   <section class="section">
     <div class="cta-band tilt-card interactive-glow" data-reveal>
       <div class="d-flex align-items-center gap-3 flex-wrap">
-        <span class="kind-ic"><i class="bi bi-airplane"></i></span>
+        <span class="kind-ic"><img class="plane-badge" src="{{ url_for('static', filename='img/airplane1.png') }}" alt=""></span>
         <div>
           <h2 class="mb-1">Where are you flying from, and to?</h2>
           <p class="mb-0 text-muted">Pick your home country and the country you want to study in. The map draws the route and shows how many listings we have there.</p>
@@ -195,6 +195,7 @@
   'counts': counts_by_country,
   'flags': flags,
   'searchUrl': url_for('search'),
+  'planeUrl': url_for('static', filename='img/airplane1.png'),
   'origin': 'India'
 }|tojson }}</script>
 <script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>

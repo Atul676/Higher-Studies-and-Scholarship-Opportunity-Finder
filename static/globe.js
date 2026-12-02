@@ -36,9 +36,9 @@
     const projection = d3.geoOrthographic().clipAngle(90).precision(0.4);
     const path = d3.geoPath(projection, ctx);
     const sphere = { type: "Sphere" }, grid = d3.geoGraticule10();
-    const planePath = typeof Path2D !== "undefined"
-      ? new Path2D("M0,-9 L3,-2 L11,2 L11,4 L3,2 L2,8 L5,10 L5,11 L0,10 L-5,11 L-5,10 L-2,8 L-3,2 L-11,4 L-11,2 L-3,-2 Z")
-      : null;
+    const planeImg = new Image();
+    planeImg.src = cfg.planeUrl || "/static/img/airplane1.png";
+    planeImg.onload = () => { if (reduce) draw(performance.now()); };
     let rot = [-origin[0] + 10, -22], size = 0, hover = null, dragging = false, visible = true, last = performance.now(), raf = 0;
 
     function resize() {
@@ -73,18 +73,14 @@
         const p = interp(u);
         if (d3.geoDistance(p, centre) > Math.PI / 2) return;
         const [x, y] = projection(p);
-        if (planePath) {
+        if (planeImg.complete && planeImg.naturalWidth > 0) {
           const forward = u < 0.99;
           const [qx, qy] = projection(interp(forward ? u + 0.01 : u - 0.01));
           const angle = Math.atan2(forward ? qy - y : y - qy, forward ? qx - x : x - qx) + Math.PI / 2;
           ctx.save();
           ctx.translate(x, y);
           ctx.rotate(angle);
-          ctx.scale(0.55, 0.55);
-          ctx.fillStyle = "#fff";
-          ctx.shadowColor = "#00B5BA";
-          ctx.shadowBlur = 8;
-          ctx.fill(planePath);
+          ctx.drawImage(planeImg, -14, -14, 28, 28);
           ctx.restore();
         } else {
           ctx.beginPath(); ctx.arc(x, y, 3.2, 0, 6.283); ctx.fillStyle = "#fff"; ctx.shadowColor = "#fff"; ctx.shadowBlur = 8; ctx.fill(); ctx.shadowBlur = 0;
