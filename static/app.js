@@ -157,6 +157,67 @@
     }), { rootMargin: "200px" });
     covers.forEach((c) => lo.observe(c));
   } else covers.forEach(loadCover);
+
+  // Keep a small comparison shortlist across search pages and browser refreshes.
+  const compareKey = "studyfinder-compare";
+  const compareButtons = $$(".compare-toggle");
+  const tray = $("#compareTray"), count = $("#compareCount"), openCompare = $("#openCompare");
+  const dialog = $("#compareDialog"), content = $("#compareContent");
+  let shortlist = [];
+  try { shortlist = JSON.parse(localStorage.getItem(compareKey) || "[]"); } catch (e) { shortlist = []; }
+  if (!Array.isArray(shortlist)) shortlist = [];
+  shortlist = shortlist.filter((item) => item && Number.isInteger(Number(item.id))).slice(0, 3);
+  const persistCompare = () => { try { localStorage.setItem(compareKey, JSON.stringify(shortlist)); } catch (e) { /* storage unavailable */ } };
+  const syncCompare = () => {
+    compareButtons.forEach((button) => {
+      try {
+        const selected = shortlist.some((item) => Number(item.id) === Number(JSON.parse(button.dataset.compare).id));
+        button.setAttribute("aria-pressed", String(selected));
+        button.querySelector("span").textContent = selected ? "Added" : "Compare";
+        button.classList.toggle("is-compared", selected);
+      } catch (e) { /* ignore malformed listing data */ }
+    });
+    if (tray) tray.hidden = shortlist.length === 0;
+    if (count) count.textContent = String(shortlist.length);
+    if (openCompare) openCompare.disabled = shortlist.length < 2;
+  };
+  const renderCompare = () => {
+    if (!content) return;
+    const fields = [["Institution", "institution"], ["Destination", "country"], ["Degree", "degree"], ["Subject", "subject"], ["Funding", "funding"], ["Funding amount", "amount"], ["Deadline", "deadline"]];
+    const table = document.createElement("table");
+    table.className = "compare-table";
+    const head = table.createTHead().insertRow();
+    const label = document.createElement("th"); label.scope = "col"; label.textContent = "Details"; head.append(label);
+    shortlist.forEach((item) => {
+      const th = document.createElement("th"); th.scope = "col";
+      const link = document.createElement("a");
+      link.href = typeof item.url === "string" && /^\/opportunity\/\d+$/.test(item.url) ? item.url : "#";
+      link.textContent = item.title; th.append(link); head.append(th);
+    });
+    const body = table.createTBody();
+    fields.forEach(([labelText, key]) => {
+      const row = body.insertRow();
+      const title = row.insertCell(); title.textContent = labelText;
+      shortlist.forEach((item) => { const cell = row.insertCell(); cell.textContent = item[key] == null || item[key] === "" ? "Not listed" : String(item[key]); });
+    });
+    content.replaceChildren(table);
+  };
+  compareButtons.forEach((button) => button.addEventListener("click", () => {
+    let item;
+    try { item = JSON.parse(button.dataset.compare); } catch (e) { return; }
+    const existing = shortlist.findIndex((entry) => Number(entry.id) === Number(item.id));
+    if (existing >= 0) shortlist.splice(existing, 1);
+    else if (shortlist.length >= 3) { button.title = "You can compare up to 3 opportunities. Remove one first."; return; }
+    else shortlist.push(item);
+    persistCompare(); syncCompare();
+  }));
+  if (openCompare && dialog) openCompare.addEventListener("click", () => { renderCompare(); dialog.showModal(); });
+  const closeCompare = $("#closeCompare");
+  if (closeCompare && dialog) closeCompare.addEventListener("click", () => dialog.close());
+  if (dialog) dialog.addEventListener("click", (event) => { if (event.target === dialog) dialog.close(); });
+  const clearCompare = $("#clearCompare");
+  if (clearCompare) clearCompare.addEventListener("click", () => { shortlist = []; persistCompare(); syncCompare(); });
+  syncCompare();
 })();
 document.addEventListener("DOMContentLoaded", () => {
   const select = document.getElementById("undergraduate_program");
@@ -171,4 +232,20 @@ document.addEventListener("DOMContentLoaded", () => {
   };
   select.addEventListener("change", syncOther);
   syncOther();
+});
+
+// Orchard scroll path: the decorative line on the home page draws itself as you scroll.
+document.addEventListener("DOMContentLoaded", () => {
+  const path = document.getElementById("journeyPath");
+  if (!path || !path.getTotalLength || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const len = path.getTotalLength();
+  path.style.strokeDasharray = len + " " + len;
+  const draw = () => {
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    const pct = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+    path.style.strokeDashoffset = len - len * pct;
+  };
+  window.addEventListener("scroll", draw, { passive: true });
+  window.addEventListener("resize", draw);
+  draw();
 });
