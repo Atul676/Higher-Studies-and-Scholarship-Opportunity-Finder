@@ -1,45 +1,48 @@
-# StudyFinder — Postgraduate Opportunities
+# StudyFinder - Higher Studies and Scholarship Opportunity Finder
 
-A Flask and SQLite app for finding postgraduate programmes, scholarships, and funded research positions. This contribution covers opportunity discovery, search, listing details, and destination maps. Account/profile and application/document features are separate teammate modules.
+Static, CSV-based postgraduate programme and scholarship finder (Flask + SQLite + Bootstrap 5, custom rounded design system, see `DESIGN_SYSTEM.md`).
 
-## Run locally
+## Run it
 
 ```bash
 python -m venv venv
-```
-
-Activate the environment, then install dependencies and start the app:
-
-```powershell
 venv\Scripts\activate            # Windows
+source venv/bin/activate         # Mac/Linux
+pip install -r requirements.txt
+python seed.py                   # creates app.db from data/opportunities.csv
+python app.py                    # open http://127.0.0.1:5000
 ```
+
+## Testing
+
+Install dependencies and run tests locally:
 
 ```bash
-source venv/bin/activate           # macOS / Linux
 pip install -r requirements.txt
-python seed.py
-python app.py
+pytest
 ```
 
-Then open `http://127.0.0.1:5000`. `python seed.py` rebuilds the database tables and reloads `data/opportunities.csv`, clearing local account, application, and document records.
+The `tests/` directory covers helpers, CSV seeding, browsing/search routes, authentication/profile validation, and application/document management using temporary SQLite databases and upload folders.
 
-## Opportunity discovery module
+```text
+$ pytest
+151 passed, 1 warning in 12.27s
+```
 
-- **Opportunity catalogue:** Manage programme, scholarship, and research listings in `data/opportunities.csv`; `seed.py` loads them into SQLite.
-- **Search and filters:** Find opportunities by keyword, degree level, country, subject, funding type, and deadline.
-- **Listing details:** Review institution, study destination, eligibility, funding, deadlines, and official application links.
-- **Destination exploration:** Use the interactive globe and map to discover countries represented in the catalogue.
+## Who edits what
 
-## Authentication and student login module
+| Person | Area |
+|---|---|
+| Haemanth | Login, profile, match score (`auth.py` and templates) |
+| Atul | `data/opportunities.csv`, `seed.py`, home / search / detail pages |
+| Kalai | Saved applications, documents (`applications.py`) |
 
-- **Account access:** Register, sign in, and sign out of a personal student account.
-- **Academic profile:** Save current degree, field of study, marks, IELTS score, citizenship, and target study country.
-- **Privacy:** Passwords are stored as hashes, and profile pages require an authenticated session.
+The CSV rows marked SAMPLE DATA must be checked against the official websites before the final demo.
 
-## Application tracking and document upload
+## Notes
 
-- **Saved opportunities:** Save a listing from search or its detail page and review it under “My applications”.
-- **Application progress:** Set a status—Interested, Preparing, Submitted, Accepted, or Rejected—and add notes.
-- **Deadline overview:** Filter applications by status and review upcoming deadlines in date order.
-- **Document library:** Upload, download, and remove a resume, transcript, recommendation letter, or statement of purpose. PDF, DOC, DOCX, PNG, and JPG files up to 5 MB are supported.
-- **Application attachments:** Attach or detach documents from an application; each student’s records remain private to their account.
+- `python seed.py` deletes and recreates every table, so registered accounts are wiped. Run it after pulling a schema change (e.g. the new `target_country` column).
+- `static/app.js` handles live filters, the "/" search shortcut, password peek and submit spinners.
+- The map needs internet (D3 and the world outline load from a CDN).
+- Photos: drop files named like `university-of-edinburgh.jpg` into `static/img/universities/`, or paste an official-website photo URL into `data/university_images.json` (`"image"`). With neither, the site loads the Wikipedia lead photo, then a live preview of the official site, then shows the flag.
+- The home globe uses the same D3 CDN as the map and falls back to hiding itself offline.

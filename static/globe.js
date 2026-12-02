@@ -5,12 +5,16 @@
   if (!wrap || !window.d3 || !window.topojson) return;
   const canvas = document.getElementById("globe"), tip = document.getElementById("globeTip");
   const ctx = canvas.getContext("2d");
-  const cfg = window.GLOBE_DATA;
+  const dataNode = document.getElementById("globe-data");
+  let cfg;
+  try { cfg = JSON.parse(dataNode?.textContent || "{}"); }
+  catch (error) { console.error("Could not read globe data.", error); return; }
+  if (!cfg.counts || !cfg.flags || !cfg.origin) return;
   const NAME_FIX = { "United States": "United States of America" };
   const toMap = (n) => NAME_FIX[n] || n;
   const toData = (n) => Object.keys(NAME_FIX).find((k) => NAME_FIX[k] === n) || n;
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const C = { ocean0: "#1b3a8f", ocean1: "#0d1a45", land: "#3d548f", dest: "#f7b733", destHot: "#ffd56b", line: "rgba(255,255,255,.85)", border: "rgba(13,26,69,.7)" };
+  const C = { ocean0: "#C4A4DA", ocean1: "#5A3A7A", land: "#f4ecf8", dest: "#7F5D99", destHot: "#5A3A7A", line: "rgba(196,164,218,.85)", border: "rgba(90,58,122,.28)" };
 
   d3.json("https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json").then((world) => {
     const countries = topojson.feature(world, world.objects.countries).features.filter((f) => f.properties.name !== "Antarctica");
@@ -69,7 +73,7 @@
       if (d3.geoDistance(origin, centre) < Math.PI / 2) {
         const [x, y] = projection(origin), pulse = ((t / 1600) % 1);
         ctx.beginPath(); ctx.arc(x, y, 4 + pulse * 14, 0, 6.283); ctx.strokeStyle = `rgba(255,255,255,${0.8 - pulse * 0.8})`; ctx.lineWidth = 2; ctx.stroke();
-        ctx.beginPath(); ctx.arc(x, y, 4.5, 0, 6.283); ctx.fillStyle = "#e5365b"; ctx.fill();
+        ctx.beginPath(); ctx.arc(x, y, 4.5, 0, 6.283); ctx.fillStyle = "#5A3A7A"; ctx.fill();
       }
     }
 

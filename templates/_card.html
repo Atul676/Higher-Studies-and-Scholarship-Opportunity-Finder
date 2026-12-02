@@ -3,7 +3,7 @@
 {% set cv = cover_for(o.institution, o.official_url, o.country) %}
 {% set desc, is_sample = describe(o.description) %}
 {% set left = days_left(o.deadline) %}
-<article class="opp-card" data-reveal>
+<article class="opp-card" data-reveal style="--card-index: {{ loop.index0 if loop is defined else 0 }}">
   <a href="{{ url_for('detail', opp_id=o.id) }}" class="cover opp-cover{{ ' has-photo' if cv.image or cv.official }}" aria-label="{{ o.institution }}" tabindex="-1"
      style="--h: {{ cv.hue }}" data-cover data-wiki="{{ cv.wiki }}" data-site="{{ cv.site }}">
     {{ cover_layers(cv, o.country) }}

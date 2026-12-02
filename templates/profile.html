@@ -12,36 +12,42 @@
     <div class="row g-4">
       <div class="col-lg-5">
         <div class="panel">
-          <h2 class="h4">Academic details</h2>
-          <p class="text-muted small">Used to check you against each listing's requirements.</p>
+          <h2 class="h4">Your academic path</h2>
+          <p class="text-muted small">Tell us what you studied and what you plan to pursue next.</p>
           <div class="mb-3">
-            <label class="form-label" for="current_degree">Current degree</label>
-            <select class="form-select" id="current_degree" name="current_degree">
-              <option value="">Select</option>
-              {% for d in ['Bachelors', 'Masters', 'PhD'] %}<option value="{{ d }}" {{ 'selected' if p and p.current_degree == d }}>{{ d }}</option>{% endfor %}
+            <label class="form-label" for="undergraduate_program">Undergraduate programme</label>
+            <select class="form-select" id="undergraduate_program" name="undergraduate_program" required>
+              <option value="">Select your undergraduate programme</option>
+              {% for programme in undergraduate_programmes %}
+              <option value="{{ programme }}" {{ 'selected' if p and p.undergraduate_program == programme }}>{{ programme }}</option>
+              {% endfor %}
+              <option value="Other" {{ 'selected' if p and p.undergraduate_program and p.undergraduate_program not in undergraduate_programmes }}>Other</option>
             </select>
+            <input class="form-control mt-2" id="undergraduate_program_other" name="undergraduate_program_other" placeholder="Enter your programme" value="{{ p.undergraduate_program if p and p.undergraduate_program and p.undergraduate_program not in undergraduate_programmes else '' }}" hidden disabled>
           </div>
           <div class="mb-3">
-            <label class="form-label" for="field_of_study">Field of study</label>
-            <input class="form-control" id="field_of_study" name="field_of_study" placeholder="e.g. Information Technology"
+            <label class="form-label" for="field_of_study">Undergraduate field of study</label>
+            <input class="form-control" id="field_of_study" name="field_of_study" placeholder="e.g. Computer Science"
                    value="{{ p.field_of_study if p and p.field_of_study else '' }}">
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="intended_degree">What do you want to pursue next?</label>
+            <select class="form-select" id="intended_degree" name="intended_degree">
+              <option value="">Select your next goal</option>
+              {% for d in ['Masters', 'PhD'] %}<option value="{{ d }}" {{ 'selected' if p and p.intended_degree == d }}>{{ "Master's degree" if d == 'Masters' else 'PhD / doctorate' }}</option>{% endfor %}
+            </select>
           </div>
           <div class="row g-3 mb-3">
             <div class="col-6">
-              <label class="form-label" for="gpa_percent">Marks (%)</label>
-              <input class="form-control" type="number" step="0.1" min="0" max="100" id="gpa_percent" name="gpa_percent"
+              <label class="form-label" for="gpa_percent">CGPA (out of 10)</label>
+              <input class="form-control" type="number" step="0.01" min="0" max="10" id="gpa_percent" name="gpa_percent"
                      value="{{ p.gpa_percent if p and p.gpa_percent is not none else '' }}">
-            </div>
-            <div class="col-6">
-              <label class="form-label" for="english_score">IELTS</label>
-              <input class="form-control" type="number" step="0.5" min="0" max="9" id="english_score" name="english_score"
-                     value="{{ p.english_score if p and p.english_score is not none else '' }}">
             </div>
           </div>
           <div class="my-4"></div>
           <h2 class="h4 mt-2">Where to?</h2>
           <div class="mb-3">
-            <label class="form-label" for="fromCountry"><span class="legend-dot" style="background:#e8a33d"></span>My country (citizenship)</label>
+            <label class="form-label" for="fromCountry"><span class="legend-dot" style="background:var(--grape)"></span>My country (citizenship)</label>
             <select class="form-select" id="fromCountry" name="citizenship" data-value="{{ p.citizenship if p and p.citizenship else '' }}">
               <option value="">Select country</option></select>
           </div>

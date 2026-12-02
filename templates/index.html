@@ -3,15 +3,16 @@
 {% block title %}StudyFinder - Postgraduate programmes and scholarships{% endblock %}
 
 {% block content %}
+<svg class="journey" aria-hidden="true" focusable="false" viewBox="0 0 1440 5000" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M720,0 V800 C720,1200 1100,1200 1100,1600 C1100,2000 340,2000 340,2400 C340,2800 1100,2800 1100,3200 C1100,3600 340,3600 340,4000 C340,4400 720,4400 720,4800 V5000" stroke="#f5f5f7" stroke-width="3" stroke-linecap="round"/><path id="journeyPath" class="journey-path" d="M720,0 V800 C720,1200 1100,1200 1100,1600 C1100,2000 340,2000 340,2400 C340,2800 1100,2800 1100,3200 C1100,3600 340,3600 340,4000 C340,4400 720,4400 720,4800 V5000" stroke="#7F5D99" stroke-width="3" stroke-linecap="round"/></svg>
 {% set months = ['','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'] %}
 <div class="container">
 
   <section class="hero-stage">
-    <div class="hero-grid">
+  <div class="hero-grid">
       <div>
         <span class="pill-note" data-rise style="--i:0"><span class="dot"></span>Listings updated {{ data_updated }}</span>
         <h1 data-rise style="--i:1">Find the programme, scholarship or research post that fits you</h1>
-        <p class="lede mb-0" data-rise style="--i:2">Listings link to official websites and show funding, eligibility requirements, and deadlines.</p>
+        <p class="lede mb-0" data-rise style="--i:2">Listings link to the official websites. Save your marks and English score in a profile and each listing shows whether you meet its requirements.</p>
 
         <form action="{{ url_for('search') }}" method="get" class="search-pill" role="search" data-rise style="--i:3">
           <label class="sp-field"><span>Keyword</span><input type="text" name="q" placeholder="Subject or university" autocomplete="off" data-search-focus></label>
@@ -26,7 +27,7 @@
           </label>
           <button class="btn btn-accent sp-go" type="submit"><i class="bi bi-search"></i>Search</button>
         </form>
-        <div class="hero-links" data-rise style="--i:4">Popular:
+        <div class="hero-links" data-rise style="--i:4"><span class="hero-links-label">Popular destinations</span>
           {% for c, n in countries[:4] %}<a href="{{ url_for('search', country=c) }}">{{ flag(c) }}{{ c }}</a>{% endfor %}
         </div>
         <div class="hero-stats" data-rise style="--i:5">
@@ -39,7 +40,7 @@
       <div class="globe-wrap is-empty" id="globeWrap" data-rise style="--i:2" aria-label="Interactive globe. Drag to rotate, click a highlighted country to see its listings.">
         <canvas id="globe" role="img" aria-label="Globe with flight routes from India to study destinations"></canvas>
         <div class="globe-tip" id="globeTip" hidden></div>
-        <div class="globe-hint">Drag to spin. Click a gold country.</div>
+        <div class="globe-hint">Drag to spin. Click a Light Blue country.</div>
       </div>
     </div>
   </section>
@@ -64,19 +65,28 @@
   <section class="section">
     <div class="section-head" data-reveal><h2>What kind of opportunity?</h2></div>
     <div class="row g-3">
-      {% for key, label, text, icon, tint in [
-        ('programme', 'Programmes', 'Master\'s and postgraduate courses at universities.', 'bi-mortarboard', 'var(--primary-50);color:var(--primary)'),
-        ('scholarship', 'Scholarships', 'Funding for tuition, living costs, or both.', 'bi-award', 'var(--marigold-50);color:var(--marigold-ink)'),
-        ('research', 'Research positions', 'Funded PhD and research roles with a monthly stipend.', 'bi-lightbulb', 'var(--lagoon-50);color:var(--lagoon)')] %}
+      {% for key, label, text, icon in [
+        ('programme', 'Programmes', 'Master\'s and postgraduate courses at universities.', 'bi-mortarboard'),
+        ('scholarship', 'Scholarships', 'Funding for tuition, living costs, or both.', 'bi-award'),
+        ('research', 'Research positions', 'Funded PhD and research roles with a monthly stipend.', 'bi-lightbulb')] %}
       <div class="col-md-4" data-reveal style="--d: {{ loop.index0 }}">
         <a href="{{ url_for('search', type=key) }}" class="kind-card">
-          <span class="kind-ic" style="background:{{ tint }}"><i class="bi {{ icon }}"></i></span>
+          <span class="kind-ic kind-ic-{{ key }}"><i class="bi {{ icon }}"></i></span>
           <h3>{{ label }}</h3>
           <p>{{ text }}</p>
           <span class="chip chip-{{ key }}">{{ type_counts.get(key, 0) }} listed</span>
         </a>
       </div>
       {% endfor %}
+    </div>
+  </section>
+
+  <section class="section degree-shortcuts" aria-labelledby="degree-shortcuts-title">
+    <div class="section-head" data-reveal><div><span class="section-kicker">CHOOSE YOUR NEXT STEP</span><h2 id="degree-shortcuts-title">Browse by degree</h2></div><a href="{{ url_for('search') }}">All opportunities <i class="bi bi-arrow-right"></i></a></div>
+    <div class="degree-shortcut-grid">
+      <a class="degree-shortcut" href="{{ url_for('search', degree='Masters') }}" data-reveal><span class="degree-shortcut-icon"><i class="bi bi-mortarboard"></i></span><span><b>Master’s</b><small>Graduate programmes and funding</small></span><i class="bi bi-arrow-up-right degree-arrow"></i></a>
+      <a class="degree-shortcut" href="{{ url_for('search', degree='PhD') }}" data-reveal style="--d:1"><span class="degree-shortcut-icon"><i class="bi bi-lightbulb"></i></span><span><b>PhD &amp; research</b><small>Doctoral study and funded positions</small></span><i class="bi bi-arrow-up-right degree-arrow"></i></a>
+      <a class="degree-shortcut" href="{{ url_for('search', type='scholarship') }}" data-reveal style="--d:2"><span class="degree-shortcut-icon"><i class="bi bi-award"></i></span><span><b>Scholarships</b><small>Funding for your postgraduate plans</small></span><i class="bi bi-arrow-up-right degree-arrow"></i></a>
     </div>
   </section>
 
@@ -119,7 +129,7 @@
     <div class="section-head" data-reveal><h2>How to use this site</h2></div>
     <ol class="steps">
       <li data-reveal><strong>Search and filter</strong>Narrow the list by degree, country, subject, funding type and deadline.</li>
-      <li data-reveal style="--d: 1"><strong>Compare opportunities</strong>Review each listing's degree, funding, eligibility requirements, and deadline.</li>
+      <li data-reveal style="--d: 1"><strong>Fill in your profile</strong>Add your marks, IELTS score and citizenship so requirements can be checked against you.</li>
       <li data-reveal style="--d: 2"><strong>Apply on the official site</strong>Every listing links to the university or scholarship website, which has the final word.</li>
     </ol>
   </section>
@@ -127,9 +137,12 @@
 {% endblock %}
 
 {% block scripts %}
-<script>
-  window.GLOBE_DATA = { counts: {{ counts_by_country|tojson }}, flags: {{ flags|tojson }}, searchUrl: "{{ url_for('search') }}", origin: "India" };
-</script>
+<script id="globe-data" type="application/json">{{ {
+  'counts': counts_by_country,
+  'flags': flags,
+  'searchUrl': url_for('search'),
+  'origin': 'India'
+}|tojson }}</script>
 <script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
 <script src="{{ url_for('static', filename='globe.js') }}"></script>

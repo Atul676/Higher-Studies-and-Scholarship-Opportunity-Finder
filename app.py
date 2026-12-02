@@ -4,14 +4,28 @@ import re
 import zlib
 from datetime import date
 
-from flask import Flask, abort, render_template, request
+from flask import Flask, abort, g, render_template, request
 
 from database import country_counts, get_db
+from applications import applications_bp
 from auth import auth_bp
+import seed
 
+def ensure_db():
+    """Seed the database on first run (or if app.db is empty)."""
+    conn = get_db()
+    exists = conn.execute(
+        "SELECT 1 FROM sqlite_master WHERE type='table' AND name='opportunities'").fetchone()
+    conn.close()
+    if not exists:
+        seed.main()
+
+
+ensure_db()
 app = Flask(__name__)
 app.secret_key = os.environ.get('SECRET_KEY') or 'studyfinder-development-key-change-before-deploy'
 app.register_blueprint(auth_bp)
+app.register_blueprint(applications_bp)
 
 PER_PAGE = 6
 DATA_LAST_UPDATED = "27 Nov 2026"      # change when you edit the CSV
@@ -143,8 +157,25 @@ def search():
 
     where, params = [], []
     if q:
-        where.append("(title LIKE ? OR institution LIKE ? OR subject LIKE ? OR country LIKE ?)")
-        params += [f"%{q}%"] * 4
+        aliases = {
+            "mit": ["Massachusetts Institute of Technology"], "caltech": ["California Institute of Technology"],
+            "eth": ["ETH Zurich", "Swiss Federal Institute of Technology"], "ntu": ["Nanyang Technological University"],
+            "nus": ["National University of Singapore"], "ucla": ["University of California, Los Angeles"],
+            "ucb": ["University of California, Berkeley"], "usc": ["University of Southern California"],
+            "nyu": ["New York University"], "ucl": ["University College London"], "kcl": ["King's College London"],
+            "lse": ["London School of Economics"], "oxford": ["University of Oxford"],
+            "cambridge": ["University of Cambridge"], "imperial": ["Imperial College London"],
+            "tud": ["Delft University of Technology"], "tum": ["Technical University of Munich"],
+            "anu": ["Australian National University"], "unsw": ["University of New South Wales"],
+            "iit": ["Indian Institute of Technology"], "iisc": ["Indian Institute of Science"],
+            "uoft": ["University of Toronto"],
+        }
+        terms = [q, *aliases.get(q.casefold(), [])]
+        clauses = []
+        for term in terms:
+            clauses.append("(title LIKE ? OR institution LIKE ? OR subject LIKE ? OR country LIKE ?)")
+            params.extend([f"%{term}%"] * 4)
+        where.append("(" + " OR ".join(clauses) + ")")
     if opp_type:
         where.append("type = ?"); params.append(opp_type)
     if degree:
@@ -198,9 +229,6 @@ def detail(opp_id):
 
 
 
-# ---------- Application tracking and document upload (routes are in applications.py) ----------
-from applications import applications_bp
-app.register_blueprint(applications_bp)
 
 if __name__ == "__main__":
     app.run(debug=True)
