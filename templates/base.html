@@ -79,6 +79,15 @@
     {% block content %}{% endblock %}
   </main>
 
+  <aside class="compare-tray" id="compareTray" hidden aria-live="polite">
+    <div><strong><span id="compareCount">0</span> selected</strong><span class="compare-tray-hint">Compare up to 3 opportunities</span></div>
+    <div class="d-flex gap-2"><button class="btn btn-brand btn-sm" id="openCompare" type="button" disabled>Compare now</button><button class="btn btn-outline-secondary btn-sm" id="clearCompare" type="button">Clear</button></div>
+  </aside>
+  <dialog class="compare-dialog" id="compareDialog" aria-labelledby="compareTitle">
+    <div class="compare-dialog-head"><div><span class="section-kicker">YOUR SHORTLIST</span><h2 id="compareTitle">Compare opportunities</h2></div><button class="btn btn-outline-secondary btn-sm" id="closeCompare" type="button" aria-label="Close comparison"><i class="bi bi-x-lg"></i></button></div>
+    <div id="compareContent" class="compare-content"></div>
+  </dialog>
+
   <footer class="site-footer">
     <div class="container">
       <div class="row g-4">
