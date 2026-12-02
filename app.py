@@ -184,12 +184,13 @@ def search():
 
     conn = get_db()
     total = conn.execute("SELECT COUNT(*) FROM opportunities" + where_sql, params).fetchone()[0]
+    total_pages = max(1, -(-total // PER_PAGE))
+    page = min(page, total_pages)
     results = conn.execute(
         "SELECT * FROM opportunities" + where_sql + f" ORDER BY {order_sql} LIMIT ? OFFSET ?",
         params + [PER_PAGE, (page - 1) * PER_PAGE]).fetchall()
     conn.close()
 
-    total_pages = max(1, -(-total // PER_PAGE))
     args = request.args.to_dict()
     args.pop("page", None)
     tab_args = {k: v for k, v in args.items() if k != "type"}
