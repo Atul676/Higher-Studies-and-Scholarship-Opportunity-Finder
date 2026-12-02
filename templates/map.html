@@ -18,6 +18,14 @@
       <div class="col-md-2 d-grid"><button id="swapBtn" type="button" class="btn btn-outline-brand"><i class="bi bi-arrow-left-right me-2"></i>Swap</button></div>
     </div>
   </div>
+  <section class="map-time-control panel mb-4" aria-labelledby="timeCompareTitle">
+    <div class="map-time-copy">
+      <h2 id="timeCompareTitle" class="h5 mb-1">Compare destination times</h2>
+      <p class="text-muted small mb-0">See local times and differences from India Standard Time.</p>
+    </div>
+    <button id="timeCompareToggle" type="button" class="btn btn-outline-brand" aria-pressed="false"><i class="bi bi-clock-history me-2"></i><span>Show times from IST</span></button>
+    <p id="istClock" class="ist-clock mb-0" hidden aria-live="polite"></p>
+  </section>
   {% include "_map.html" %}
 </div>
 {% endblock %}
