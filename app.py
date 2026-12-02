@@ -9,7 +9,19 @@ from flask import Flask, abort, g, render_template, request
 from database import country_counts, get_db
 from applications import applications_bp
 from auth import auth_bp
+import seed
 
+def ensure_db():
+    """Seed the database on first run (or if app.db is empty)."""
+    conn = get_db()
+    exists = conn.execute(
+        "SELECT 1 FROM sqlite_master WHERE type='table' AND name='opportunities'").fetchone()
+    conn.close()
+    if not exists:
+        seed.main()
+
+
+ensure_db()
 app = Flask(__name__)
 app.secret_key = os.environ.get('SECRET_KEY') or 'studyfinder-development-key-change-before-deploy'
 app.register_blueprint(auth_bp)
