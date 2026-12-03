@@ -1,3 +1,4 @@
+import csv
 import json
 import os
 import re
@@ -6,6 +7,7 @@ from datetime import date
 
 from flask import Flask, abort, g, render_template, request
 
+import database
 from database import country_counts, get_db
 from applications import applications_bp
 from auth import auth_bp
@@ -17,6 +19,83 @@ app.register_blueprint(applications_bp)
 
 PER_PAGE = 6
 DATA_LAST_UPDATED = "27 Nov 2026"      # change when you edit the CSV
+_SYNCED_CSV_MTIME = None
+
+
+def sync_opportunities_from_csv():
+    """Keep the live opportunities table synced with data/opportunities.csv without wiping users/applications."""
+    global _SYNCED_CSV_MTIME
+    if app.config.get("TESTING") or database.DB_FILE != "app.db":
+        return
+
+    csv_path = os.path.join(app.root_path, "data", "opportunities.csv")
+    if not os.path.exists(csv_path):
+        return
+    mtime = os.path.getmtime(csv_path)
+    if _SYNCED_CSV_MTIME == mtime:
+        return
+
+    cols = [
+        "type", "title", "institution", "country", "degree_level", "subject",
+        "description", "funding_type", "funding_amount", "min_gpa_percent",
+        "min_english", "eligible_countries", "deadline", "official_url",
+    ]
+    num_cols = {"funding_amount", "min_gpa_percent", "min_english"}
+
+    conn = get_db()
+    has_table = conn.execute(
+        "SELECT 1 FROM sqlite_master WHERE type='table' AND name='opportunities'"
+    ).fetchone()
+    if not has_table:
+        schema_path = os.path.join(app.root_path, "schema.sql")
+        with open(schema_path, encoding="utf-8") as sf:
+            conn.executescript(sf.read())
+
+    existing = {
+        (r["title"], r["institution"]): r["id"]
+        for r in conn.execute("SELECT id, title, institution FROM opportunities").fetchall()
+    }
+    csv_keys = set()
+    with open(csv_path, newline="", encoding="utf-8") as f:
+        for row in csv.DictReader(f):
+            vals = []
+            for c in cols:
+                v = row[c].strip()
+                if v == "":
+                    v = None
+                elif c in num_cols:
+                    try:
+                        v = float(v)
+                    except ValueError:
+                        m = re.match(r"[-+]?\d+(?:\.\d+)?", v)
+                        v = float(m.group(0)) if m else None
+                vals.append(v)
+            key = (vals[1], vals[2])
+            csv_keys.add(key)
+            if key in existing:
+                conn.execute(
+                    f"UPDATE opportunities SET {', '.join(f'{c}=?' for c in cols)} WHERE id=?",
+                    vals + [existing[key]],
+                )
+            else:
+                conn.execute(
+                    f"INSERT INTO opportunities ({', '.join(cols)}) VALUES ({', '.join('?' * len(cols))})",
+                    vals,
+                )
+    for key, opp_id in existing.items():
+        if key not in csv_keys:
+            conn.execute(
+                "DELETE FROM opportunities WHERE id = ? AND id NOT IN (SELECT opportunity_id FROM applications)",
+                (opp_id,),
+            )
+    conn.commit()
+    conn.close()
+    _SYNCED_CSV_MTIME = mtime
+
+
+@app.before_request
+def _ensure_csv_loaded():
+    sync_opportunities_from_csv()
 
 
 # ---------- small helpers used by templates ----------
@@ -63,20 +142,39 @@ def slugify(text):
 
 def cover_for(name, url=None, country=None):
     """Cover for a card, best source first:
-    1. your own photo in static/img/universities/<name-slug>.jpg
+    1. your own photo/logo in static/img/universities/<name-slug>.<ext>
     2. an official-website photo URL in data/university_images.json ("image")
     3. a Wikipedia lead photo and then a live preview of the official site (both loaded by static/app.js)
     4. the country flag with the institution's initials."""
     slug = slugify(name)
+    without_parens = slugify(re.sub(r"\([^)]*\)", "", name))
+    paren_slugs = [slugify(m) for m in re.findall(r"\(([^)]+)\)", name) if slugify(m)]
+    candidate_slugs = list(dict.fromkeys(s for s in [slug, without_parens, *paren_slugs] if s))
+
     src = IMAGE_SOURCES.get(name, {})
-    cover = {"image": None, "official": src.get("image") or None, "wiki": src.get("wiki") or "",
+    cover = {"image": None, "is_logo": False, "official": src.get("image") or None, "wiki": src.get("wiki") or "",
              "site": url or "", "flag": flag_url(country, 320) if country else None,
              "flag_small": flag_url(country, 80) if country else None}
-    for ext in ("jpg", "jpeg", "png", "webp"):
-        rel = f"static/img/universities/{slug}.{ext}"
-        if os.path.exists(os.path.join(app.root_path, rel)):
-            cover["image"] = "/" + rel
+    allowed_exts = ("svg", "jpg", "jpeg", "png", "webp", "avif")
+    for cand in candidate_slugs:
+        for ext in allowed_exts:
+            rel = f"static/img/universities/{cand}.{ext}"
+            if os.path.exists(os.path.join(app.root_path, rel)):
+                cover["image"] = "/" + rel
+                cover["is_logo"] = True
+                break
+        if cover["image"] is not None:
             break
+    if cover["image"] is None:
+        uni_dir = os.path.join(app.root_path, "static", "img", "universities")
+        if os.path.isdir(uni_dir):
+            cand_set = set(candidate_slugs)
+            for fname in sorted(os.listdir(uni_dir)):
+                stem, ext = os.path.splitext(fname)
+                if ext.lstrip(".").lower() in allowed_exts and slugify(stem) in cand_set:
+                    cover["image"] = f"/static/img/universities/{fname}"
+                    cover["is_logo"] = True
+                    break
     words = [w for w in re.split(r"\W+", name) if w[:1].isupper() or w.isupper()]
     cover["initials"] = "".join(w[0] for w in words[:3]).upper() or name[:2].upper()
     cover["hue"] = zlib.crc32(name.encode()) % 360

@@ -124,7 +124,8 @@
     const sources = [];
     const show = (label, sourceUrl) => {
       img.classList.add("is-loaded");
-      img.classList.toggle("is-logo", img.naturalWidth < 300 || img.naturalWidth / img.naturalHeight > 4.5);
+      const isLocalLogo = (img.getAttribute("src") || "").includes("/static/img/universities/");
+      img.classList.toggle("is-logo", isLocalLogo || img.naturalWidth < 300 || img.naturalWidth / img.naturalHeight > 4.5);
       box.classList.add("has-photo");
       if (label && credit) { credit.textContent = label; credit.href = sourceUrl || "#"; credit.hidden = false; }
     };

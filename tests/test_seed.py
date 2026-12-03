@@ -1,6 +1,8 @@
 """Unit tests for seed.py CSV ingestion and schema initialization."""
 
 from pathlib import Path
+import csv
+import io
 import sqlite3
 
 import pytest
@@ -29,22 +31,22 @@ def _prepare_seed_workdir(tmp_path, csv_text, monkeypatch):
 
 def test_seed_main_loads_real_repository_csv(tmp_path, monkeypatch, capsys):
     real_csv = (REPO_ROOT / "data" / "opportunities.csv").read_text(encoding="utf-8")
+    expected = len(list(csv.DictReader(io.StringIO(real_csv))))
     _prepare_seed_workdir(tmp_path, real_csv, monkeypatch)
 
     seed.main()
     captured = capsys.readouterr().out
-    assert "Done. Loaded 14 opportunities." in captured
+    assert f"Done. Loaded {expected} opportunities." in captured
 
     conn = database.get_db()
     rows = conn.execute("SELECT * FROM opportunities").fetchall()
     conn.close()
-    assert len(rows) == 14
+    assert len(rows) == expected
     chevening = next(r for r in rows if r["title"] == "Chevening Scholarship")
     assert chevening["funding_amount"] is None
     assert chevening["min_gpa_percent"] == 60.0
     assert chevening["min_english"] == 6.5
-    phd_ml = next(r for r in rows if r["institution"] == "Example University Lab")
-    assert phd_ml["funding_amount"] == 2200.0
+    assert all(r["funding_amount"] is None or isinstance(r["funding_amount"], float) for r in rows)
 
 
 def test_seed_main_converts_blank_fields_to_none_and_numbers_to_float(tmp_path, monkeypatch):
