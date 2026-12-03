@@ -33,12 +33,12 @@ def test_seed_main_loads_real_repository_csv(tmp_path, monkeypatch, capsys):
 
     seed.main()
     captured = capsys.readouterr().out
-    assert "Done. Loaded 14 opportunities." in captured
+    assert "Done. Loaded 25 opportunities." in captured
 
     conn = database.get_db()
     rows = conn.execute("SELECT * FROM opportunities").fetchall()
     conn.close()
-    assert len(rows) == 14
+    assert len(rows) == 25
     chevening = next(r for r in rows if r["title"] == "Chevening Scholarship")
     assert chevening["funding_amount"] is None
     assert chevening["min_gpa_percent"] == 60.0
