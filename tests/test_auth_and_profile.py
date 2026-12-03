@@ -197,7 +197,8 @@ class TestProfileRoute:
                 "undergraduate_program": "Computer Science",
                 "intended_degree": "Masters",
                 "field_of_study": "Artificial Intelligence",
-                "gpa_percent": "8.75",
+                "gpa_percent": "87.5",
+                "english_score": "7.5",
                 "citizenship": "India",
                 "target_country": "Germany",
             },
@@ -216,7 +217,8 @@ class TestProfileRoute:
                 "undergraduate_program_other": "Mechatronics",
                 "intended_degree": "PhD",
                 "field_of_study": "Robotics",
-                "gpa_percent": "9.5",
+                "gpa_percent": "95.0",
+                "english_score": "8.0",
                 "citizenship": "India",
                 "target_country": "Switzerland",
             },
@@ -232,16 +234,18 @@ class TestProfileRoute:
         assert len(rows) == 1
         assert rows[0]["undergraduate_program"] == "Mechatronics"
         assert rows[0]["intended_degree"] == "PhD"
-        assert rows[0]["gpa_percent"] == 9.5
+        assert rows[0]["gpa_percent"] == 95.0
+        assert rows[0]["english_score"] == 8.0
         assert rows[0]["target_country"] == "Switzerland"
 
     @pytest.mark.parametrize(
         ("raw_gpa", "expected_stored"),
         [
             ("0", 0.0),
-            ("10", 10.0),
+            ("100", 100.0),
             ("0.0", 0.0),
-            ("10.0", 10.0),
+            ("100.0", 100.0),
+            ("82.5", 82.5),
             ("", None),
         ],
     )
@@ -268,10 +272,10 @@ class TestProfileRoute:
         [
             ("abc", "CGPA must be a number."),
             ("   ", "CGPA must be a number."),
-            ("-0.01", "CGPA must be between 0 and 10."),
-            ("10.01", "CGPA must be between 0 and 10."),
-            ("nan", "CGPA must be between 0 and 10."),
-            ("inf", "CGPA must be between 0 and 10."),
+            ("-0.01", "CGPA must be between 0 and 100."),
+            ("100.01", "CGPA must be between 0 and 100."),
+            ("nan", "CGPA must be between 0 and 100."),
+            ("inf", "CGPA must be between 0 and 100."),
         ],
     )
     def test_profile_cgpa_invalid_inputs(self, auth_client, bad_gpa, expected_msg):
@@ -280,6 +284,63 @@ class TestProfileRoute:
         resp = c.post(
             "/profile",
             data={"csrf_token": token, "gpa_percent": bad_gpa},
+            follow_redirects=True,
+        )
+        assert resp.status_code == 200
+        assert expected_msg in resp.get_data(as_text=True)
+
+        conn = database.get_db()
+        row = conn.execute(
+            "SELECT * FROM student_profiles WHERE user_id = ?", (user["id"],)
+        ).fetchone()
+        conn.close()
+        assert row is None
+
+    @pytest.mark.parametrize(
+        ("raw_ielts", "expected_stored"),
+        [
+            ("0", 0.0),
+            ("6.5", 6.5),
+            ("9", 9.0),
+            ("9.0", 9.0),
+            ("", None),
+        ],
+    )
+    def test_profile_ielts_valid_boundaries(self, auth_client, raw_ielts, expected_stored):
+        c, user = auth_client
+        token = extract_csrf_token(c, "/profile")
+        resp = c.post(
+            "/profile",
+            data={"csrf_token": token, "english_score": raw_ielts},
+            follow_redirects=True,
+        )
+        assert resp.status_code == 200
+        assert "Profile saved." in resp.get_data(as_text=True)
+
+        conn = database.get_db()
+        row = conn.execute(
+            "SELECT english_score FROM student_profiles WHERE user_id = ?", (user["id"],)
+        ).fetchone()
+        conn.close()
+        assert row["english_score"] == expected_stored
+
+    @pytest.mark.parametrize(
+        ("bad_ielts", "expected_msg"),
+        [
+            ("abc", "IELTS score must be a number."),
+            ("   ", "IELTS score must be a number."),
+            ("-0.5", "IELTS score must be between 0 and 9."),
+            ("9.5", "IELTS score must be between 0 and 9."),
+            ("nan", "IELTS score must be between 0 and 9."),
+            ("inf", "IELTS score must be between 0 and 9."),
+        ],
+    )
+    def test_profile_ielts_invalid_inputs(self, auth_client, bad_ielts, expected_msg):
+        c, user = auth_client
+        token = extract_csrf_token(c, "/profile")
+        resp = c.post(
+            "/profile",
+            data={"csrf_token": token, "english_score": bad_ielts},
             follow_redirects=True,
         )
         assert resp.status_code == 200
@@ -317,4 +378,4 @@ class TestProfileRoute:
         conn = database.get_db()
         cols = {r["name"] for r in conn.execute("PRAGMA table_info(student_profiles)")}
         conn.close()
-        assert {"undergraduate_program", "intended_degree"}.issubset(cols)
+        assert {"undergraduate_program", "intended_degree", "english_score"}.issubset(cols)

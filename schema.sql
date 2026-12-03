@@ -43,6 +43,7 @@ CREATE TABLE student_profiles (
     intended_degree TEXT,
     field_of_study TEXT,
     gpa_percent REAL,
+    english_score REAL,
     citizenship TEXT,
     target_country TEXT
 );

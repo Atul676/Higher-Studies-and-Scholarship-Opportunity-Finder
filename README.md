@@ -19,14 +19,14 @@ Install dependencies and run tests locally:
 
 ```bash
 pip install -r requirements.txt
-pytest
+pytest -q
 ```
 
 The `tests/` directory covers helpers, CSV seeding, browsing/search routes, authentication/profile validation, and application/document management using temporary SQLite databases and upload folders.
 
 ```text
-$ pytest
-151 passed, 1 warning in 12.27s
+$ pytest -q
+163 passed, 1 warning in 17.14s
 ```
 
 ## Who edits what

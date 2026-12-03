@@ -39,9 +39,14 @@
           </div>
           <div class="row g-3 mb-3">
             <div class="col-6">
-              <label class="form-label" for="gpa_percent">CGPA (out of 10)</label>
-              <input class="form-control" type="number" step="0.01" min="0" max="10" id="gpa_percent" name="gpa_percent"
+              <label class="form-label" for="gpa_percent">CGPA (out of 100)</label>
+              <input class="form-control" type="number" step="0.01" min="0" max="100" id="gpa_percent" name="gpa_percent"
                      value="{{ p.gpa_percent if p and p.gpa_percent is not none else '' }}">
+            </div>
+            <div class="col-6">
+              <label class="form-label" for="english_score">IELTS score (out of 9)</label>
+              <input class="form-control" type="number" step="0.5" min="0" max="9" id="english_score" name="english_score"
+                     value="{{ p.english_score if p and p.english_score is not none else '' }}">
             </div>
           </div>
           <div class="my-4"></div>

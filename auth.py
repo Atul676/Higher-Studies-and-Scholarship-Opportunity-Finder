@@ -155,6 +155,8 @@ def profile():
         conn.execute("ALTER TABLE student_profiles ADD COLUMN undergraduate_program TEXT")
     if "intended_degree" not in columns:
         conn.execute("ALTER TABLE student_profiles ADD COLUMN intended_degree TEXT")
+    if "english_score" not in columns:
+        conn.execute("ALTER TABLE student_profiles ADD COLUMN english_score REAL")
     conn.commit()
 
     if request.method == "POST":
@@ -171,23 +173,36 @@ def profile():
             flash("CGPA must be a number.", "danger")
             return redirect(url_for("auth.profile"))
 
-        if gpa is not None and not 0 <= gpa <= 10:
+        if gpa is not None and not 0 <= gpa <= 100:
             conn.close()
-            flash("CGPA must be between 0 and 10.", "danger")
+            flash("CGPA must be between 0 and 100.", "danger")
             return redirect(url_for("auth.profile"))
+
+        try:
+            english = float(request.form["english_score"]) if request.form.get("english_score") else None
+        except ValueError:
+            conn.close()
+            flash("IELTS score must be a number.", "danger")
+            return redirect(url_for("auth.profile"))
+
+        if english is not None and not 0 <= english <= 9:
+            conn.close()
+            flash("IELTS score must be between 0 and 9.", "danger")
+            return redirect(url_for("auth.profile"))
+
         exists = conn.execute(
             "SELECT id FROM student_profiles WHERE user_id = ?", (g.user["id"],)).fetchone()
         if exists:
             conn.execute(
                 "UPDATE student_profiles SET current_degree=?, undergraduate_program=?, intended_degree=?, field_of_study=?, gpa_percent=?, "
-                "citizenship=?, target_country=? WHERE user_id=?",
-                (degree or None, undergraduate_program or None, intended_degree or None, field or None, gpa, citizenship or None,
+                "english_score=?, citizenship=?, target_country=? WHERE user_id=?",
+                (degree or None, undergraduate_program or None, intended_degree or None, field or None, gpa, english, citizenship or None,
                  target or None, g.user["id"]))
         else:
             conn.execute(
                 "INSERT INTO student_profiles (user_id, current_degree, undergraduate_program, intended_degree, field_of_study, "
-                "gpa_percent, citizenship, target_country) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-                (g.user["id"], degree or None, undergraduate_program or None, intended_degree or None, field or None, gpa, citizenship or None,
+                "gpa_percent, english_score, citizenship, target_country) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                (g.user["id"], degree or None, undergraduate_program or None, intended_degree or None, field or None, gpa, english, citizenship or None,
                  target or None))
         conn.commit()
         conn.close()

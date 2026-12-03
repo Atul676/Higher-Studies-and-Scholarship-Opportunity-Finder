@@ -36,10 +36,12 @@ class TestSearchRoute:
         assert resp.status_code == 200
         assert resp.get_data(as_text=True).count('class="opp-card') == 6
 
-    def test_search_out_of_range_page_shows_empty_state(self, client):
+    def test_search_out_of_range_page_clamps_to_last_page(self, client):
         resp = client.get("/search?page=99")
         assert resp.status_code == 200
-        assert "Nothing matches those filters" in resp.get_data(as_text=True)
+        html = resp.get_data(as_text=True)
+        assert html.count('class="opp-card') == 2
+        assert "Showing 7–8 of 8 opportunities" in html
 
     @pytest.mark.parametrize(
         ("query", "expected_title"),
