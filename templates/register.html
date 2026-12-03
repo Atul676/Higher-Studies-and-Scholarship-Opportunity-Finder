@@ -11,11 +11,15 @@
       <div class="mb-3"><label class="form-label" for="full_name">Full name</label>
         <div class="field-icon"><i class="bi bi-person lead-ic"></i><input class="form-control" id="full_name" name="full_name" value="{{ form.get('full_name', '') }}" required autofocus></div></div>
       <div class="mb-3"><label class="form-label" for="email">Email</label>
-        <div class="field-icon"><i class="bi bi-envelope lead-ic"></i><input class="form-control" type="email" id="email" name="email" value="{{ form.get('email', '') }}" required></div></div>
+        <div class="field-icon"><i class="bi bi-envelope lead-ic"></i><input class="form-control" type="email" id="email" name="email" value="{{ request.args.get('email', form.get('email', '')) }}" required></div></div>
       <div class="mb-3"><label class="form-label" for="password">Password</label>
         <div class="field-icon"><i class="bi bi-lock lead-ic"></i><input class="form-control" type="password" id="password" name="password" minlength="6" required>
           <button type="button" class="peek" data-peek="password" aria-label="Show password"><i class="bi bi-eye"></i></button></div>
-        <div class="form-text">At least 6 characters.</div></div>
+        <div class="pw-rules" id="pwRules" aria-live="polite">
+          <span id="pwLen" class="pw-rule">≥ 6 characters</span>
+          <span id="pwUpper" class="pw-rule">1 uppercase</span>
+          <span id="pwSymbol" class="pw-rule">1 symbol</span>
+        </div></div>
       <div class="mb-4"><label class="form-label" for="confirm">Repeat password</label>
         <div class="field-icon"><i class="bi bi-lock lead-ic"></i><input class="form-control" type="password" id="confirm" name="confirm" required></div>
         <div class="form-text" id="confirmMsg" aria-live="polite"></div></div>

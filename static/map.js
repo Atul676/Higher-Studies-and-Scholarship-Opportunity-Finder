@@ -70,7 +70,7 @@
     svg.append("defs").append("marker")
       .attr("id", "arrowHead").attr("viewBox", "0 0 10 10").attr("refX", 6).attr("refY", 5)
       .attr("markerWidth", 6).attr("markerHeight", 6).attr("orient", "auto")
-      .append("path").attr("d", "M 0 0 L 10 5 L 0 10 z").attr("fill", "#7F5D99");
+      .append("path").attr("d", "M 0 0 L 10 5 L 0 10 z").attr("fill", "#3C59A9");
     svg.append("rect").attr("width", W).attr("height", H).attr("class", "ocean");
 
     const view = svg.append("g");                       // everything inside here zooms
@@ -183,15 +183,21 @@
         routeLayer.append("circle").attr("cx", x).attr("cy", y).attr("r", 5 / k).attr("class", "pin pulse " + cls);
       });
 
-      const plane = routeLayer.append("path").attr("class", "plane")
-        .attr("d", "M0,-9 L3,-2 L11,2 L11,4 L3,2 L2,8 L5,10 L5,11 L0,10 L-5,11 L-5,10 L-2,8 L-3,2 L-11,4 L-11,2 L-3,-2 Z");
+      const planeSrc = cfg.planeUrl || "/static/img/airplane1.png";
+      const plane = routeLayer.append("image")
+        .attr("class", "plane-3d")
+        .attr("href", planeSrc)
+        .attr("width", 28)
+        .attr("height", 28)
+        .attr("x", -14)
+        .attr("y", -14);
       const node = line.node(), start = performance.now(), flight = 3200;
       (function fly(now) {
         const t = ((now - start) % flight) / flight;
         const p = node.getPointAtLength(t * len);
         const q = node.getPointAtLength(Math.min(len, t * len + 1));
         const angle = (Math.atan2(q.y - p.y, q.x - p.x) * 180) / Math.PI + 90;
-        plane.attr("transform", `translate(${p.x},${p.y}) rotate(${angle}) scale(${0.9 / k})`);
+        plane.attr("transform", `translate(${p.x},${p.y}) rotate(${angle}) scale(${1 / k})`);
         planeTimer = requestAnimationFrame(fly);
       })(start);
 

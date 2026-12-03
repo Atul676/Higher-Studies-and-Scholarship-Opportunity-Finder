@@ -67,7 +67,7 @@
     setTimeout(() => window.bootstrap && bootstrap.Alert.getOrCreateInstance(el).close(), 6000);
   });
 
-  // ---------- v3 ----------
+  // ---------- Reveal, counters, and cover photos ----------
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   // Keep primary navigation available while browsing long result lists.

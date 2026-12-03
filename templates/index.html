@@ -42,7 +42,7 @@
       <div class="globe-wrap is-empty" id="globeWrap" data-rise style="--i:2" aria-label="Interactive globe. Drag to rotate, click a highlighted country to see its listings.">
         <canvas id="globe" role="img" aria-label="Globe with flight routes from India to study destinations"></canvas>
         <div class="globe-tip" id="globeTip" hidden></div>
-        <div class="globe-hint">Drag to spin. Click a Light Blue country.</div>
+        <div class="globe-hint">Drag to spin. Click a Greenish blue Country.</div>
       </div>
     </div>
   </section>
@@ -54,7 +54,7 @@
       {% for o in closing %}
         {% set d = o.deadline.split('-') %}
         {% set n = days_left(o.deadline) %}
-        <a class="board-row" href="{{ url_for('detail', opp_id=o.id) }}" data-reveal style="--d: {{ loop.index }}">
+        <a class="board-row tilt-card interactive-glow" href="{{ url_for('detail', opp_id=o.id) }}" data-reveal style="--d: {{ loop.index }}">
           <span class="board-date"><b>{{ d[2] }}</b><small>{{ months[d[1]|int] }} {{ d[0] }}</small></span>
           <span><span class="board-title">{{ o.title }}</span><span class="board-meta">{{ flag(o.country) }}{{ o.institution }}, {{ o.country }}</span></span>
           <span class="board-left">{{ 'Today' if n == 0 else (n ~ (' day' if n == 1 else ' days') ~ ' left') }}</span>
@@ -72,7 +72,7 @@
         ('scholarship', 'Scholarships', 'Funding for tuition, living costs, or both.', 'bi-award'),
         ('research', 'Research positions', 'Funded PhD and research roles with a monthly stipend.', 'bi-lightbulb')] %}
       <div class="col-md-4" data-reveal style="--d: {{ loop.index0 }}">
-        <a href="{{ url_for('search', type=key) }}" class="kind-card">
+        <a href="{{ url_for('search', type=key) }}" class="kind-card tilt-card interactive-glow">
           <span class="kind-ic kind-ic-{{ key }}"><i class="bi {{ icon }}"></i></span>
           <h3>{{ label }}</h3>
           <p>{{ text }}</p>
@@ -86,9 +86,9 @@
   <section class="section degree-shortcuts" aria-labelledby="degree-shortcuts-title">
     <div class="section-head" data-reveal><div><span class="section-kicker">CHOOSE YOUR NEXT STEP</span><h2 id="degree-shortcuts-title">Browse by degree</h2></div><a href="{{ url_for('search') }}">All opportunities <i class="bi bi-arrow-right"></i></a></div>
     <div class="degree-shortcut-grid">
-      <a class="degree-shortcut" href="{{ url_for('search', degree='Masters') }}" data-reveal><span class="degree-shortcut-icon"><i class="bi bi-mortarboard"></i></span><span><b>Master’s</b><small>Graduate programmes and funding</small></span><i class="bi bi-arrow-up-right degree-arrow"></i></a>
-      <a class="degree-shortcut" href="{{ url_for('search', degree='PhD') }}" data-reveal style="--d:1"><span class="degree-shortcut-icon"><i class="bi bi-lightbulb"></i></span><span><b>PhD &amp; research</b><small>Doctoral study and funded positions</small></span><i class="bi bi-arrow-up-right degree-arrow"></i></a>
-      <a class="degree-shortcut" href="{{ url_for('search', type='scholarship') }}" data-reveal style="--d:2"><span class="degree-shortcut-icon"><i class="bi bi-award"></i></span><span><b>Scholarships</b><small>Funding for your postgraduate plans</small></span><i class="bi bi-arrow-up-right degree-arrow"></i></a>
+      <a class="degree-shortcut tilt-card interactive-glow" href="{{ url_for('search', degree='Masters') }}" data-reveal><span class="degree-shortcut-icon"><i class="bi bi-mortarboard"></i></span><span><b>Master’s</b><small>Graduate programmes and funding</small></span><i class="bi bi-arrow-up-right degree-arrow"></i></a>
+      <a class="degree-shortcut tilt-card interactive-glow" href="{{ url_for('search', degree='PhD') }}" data-reveal style="--d:1"><span class="degree-shortcut-icon"><i class="bi bi-lightbulb"></i></span><span><b>PhD &amp; research</b><small>Doctoral study and funded positions</small></span><i class="bi bi-arrow-up-right degree-arrow"></i></a>
+      <a class="degree-shortcut tilt-card interactive-glow" href="{{ url_for('search', type='scholarship') }}" data-reveal style="--d:2"><span class="degree-shortcut-icon"><i class="bi bi-award"></i></span><span><b>Scholarships</b><small>Funding for your postgraduate plans</small></span><i class="bi bi-arrow-up-right degree-arrow"></i></a>
     </div>
   </section>
 
@@ -97,7 +97,7 @@
     <div class="row g-3">
       {% for c, n in countries[:8] %}
       <div class="col-6 col-md-3" data-reveal style="--d: {{ loop.index0 }}">
-        <a class="dest-tile" {% if flag_url(c, 640) %}style="background-image:url('{{ flag_url(c, 640) }}')"{% endif %} href="{{ url_for('search', country=c) }}">
+        <a class="dest-tile tilt-card interactive-glow" {% if flag_url(c, 640) %}style="background-image:url('{{ flag_url(c, 640) }}')"{% endif %} href="{{ url_for('search', country=c) }}">
           {% if flag_url(c, 80) %}<img class="flag-round" src="{{ flag_url(c, 80) }}" alt="" loading="lazy">{% endif %}
           <span class="go"><i class="bi bi-arrow-up-right"></i></span>
           <div class="name">{{ c }}</div><div class="n">{{ n }} listing{{ '' if n == 1 else 's' }}</div>
@@ -115,9 +115,9 @@
   </section>
 
   <section class="section">
-    <div class="cta-band" data-reveal>
+    <div class="cta-band tilt-card interactive-glow" data-reveal>
       <div class="d-flex align-items-center gap-3 flex-wrap">
-        <span class="kind-ic"><i class="bi bi-airplane"></i></span>
+        <span class="kind-ic"><img class="plane-badge" src="{{ url_for('static', filename='img/airplane1.png') }}" alt=""></span>
         <div>
           <h2 class="mb-1">Where are you flying from, and to?</h2>
           <p class="mb-0 text-muted">Pick your home country and the country you want to study in. The map draws the route and shows how many listings we have there.</p>
@@ -130,10 +130,64 @@
   <section class="section">
     <div class="section-head" data-reveal><h2>How to use this site</h2></div>
     <ol class="steps">
-      <li data-reveal><strong>Search and filter</strong>Narrow the list by degree, country, subject, funding type and deadline.</li>
-      <li data-reveal style="--d: 1"><strong>Fill in your profile</strong>Add your marks, IELTS score and citizenship so requirements can be checked against you.</li>
-      <li data-reveal style="--d: 2"><strong>Apply on the official site</strong>Every listing links to the university or scholarship website, which has the final word.</li>
+      <li class="tilt-card interactive-glow" data-reveal><strong>Search and filter</strong>Narrow the list by degree, country, subject, funding type and deadline.</li>
+      <li class="tilt-card interactive-glow" data-reveal style="--d: 1"><strong>Fill in your profile</strong>Add your marks, IELTS score and citizenship so requirements can be checked against you.</li>
+      <li class="tilt-card interactive-glow" data-reveal style="--d: 2"><strong>Apply on the official site</strong>Every listing links to the university or scholarship website, which has the final word.</li>
     </ol>
+  </section>
+
+  <section class="section" aria-labelledby="reviews-title">
+    <div class="section-head" data-reveal>
+      <div>
+        <span class="section-kicker">STUDENT EXPERIENCES</span>
+        <h2 id="reviews-title">What students find helpful</h2>
+      </div>
+    </div>
+    <div class="row g-3">
+      <div class="col-md-4" data-reveal style="--d:0">
+        <div class="review-card tilt-card interactive-glow">
+          <div class="review-avatar"><span class="avatar" aria-hidden="true">MS</span></div>
+          <div class="review-role">Master’s Applicant — Engineering</div>
+          <p class="review-text">“Filtering by degree, country, and funding type in one place made shortlisting programmes far faster than jumping between university sites.”</p>
+          <div class="review-meta"><span class="chip chip-programme">Programme search</span></div>
+        </div>
+      </div>
+      <div class="col-md-4" data-reveal style="--d:1">
+        <div class="review-card tilt-card interactive-glow">
+          <div class="review-avatar"><span class="avatar" aria-hidden="true">PH</span></div>
+          <div class="review-role">Doctoral Applicant — Computer Science</div>
+          <p class="review-text">“Saving my marks and English score in my profile let me see right away which listings matched my academic background before opening official portals.”</p>
+          <div class="review-meta"><span class="chip chip-scholarship">Eligibility check</span></div>
+        </div>
+      </div>
+      <div class="col-md-4" data-reveal style="--d:2">
+        <div class="review-card tilt-card interactive-glow">
+          <div class="review-avatar"><span class="avatar" aria-hidden="true">RS</span></div>
+          <div class="review-role">Research Applicant — Life Sciences</div>
+          <p class="review-text">“Keeping track of upcoming deadlines and application notes in one dashboard kept everything organized across multiple countries.”</p>
+          <div class="review-meta"><span class="chip chip-research">Application tracker</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="signup-cta-title">
+    <div class="cta-signup tilt-card interactive-glow" data-reveal>
+      <div class="cta-signup-glow" aria-hidden="true"></div>
+      <span class="section-kicker">BEGIN YOUR PROFILE</span>
+      <h2 id="signup-cta-title">Start finding opportunities</h2>
+      <p>Create a free account to save your profile, track deadlines and check eligibility against listing requirements.</p>
+      <form class="cta-signup-form" id="quickSignup" action="{{ url_for('auth.register') }}" method="get">
+        <label class="visually-hidden" for="quickSignupEmail">Email address</label>
+        <input id="quickSignupEmail" type="email" name="email" placeholder="Enter your email address" required>
+        <button type="submit" class="btn btn-accent">Get Started</button>
+      </form>
+      <div class="cta-signup-notes">
+        <span><i class="bi bi-check-circle me-1" aria-hidden="true"></i>Free student account</span>
+        <span><i class="bi bi-check-circle me-1" aria-hidden="true"></i>Redirect to profile setup</span>
+        <span><i class="bi bi-check-circle me-1" aria-hidden="true"></i>Official website links</span>
+      </div>
+    </div>
   </section>
 </div>
 {% endblock %}
@@ -143,6 +197,7 @@
   'counts': counts_by_country,
   'flags': flags,
   'searchUrl': url_for('search'),
+  'planeUrl': url_for('static', filename='img/airplane1.png'),
   'origin': 'India'
 }|tojson }}</script>
 <script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
