@@ -1,6 +1,6 @@
 # StudyFinder - Higher Studies and Scholarship Opportunity Finder
 
-Static, CSV-based postgraduate programme and scholarship finder (Flask + SQLite + Bootstrap 5, custom rounded design system, see `DESIGN_SYSTEM.md`).
+CSV-based postgraduate programme and scholarship finder built with Flask, SQLite, and Bootstrap 5. The interface includes responsive search, an interactive destination map, student profiles, saved application tracking, document uploads, and a browser-based opportunity comparison shortlist.
 
 ## Run it
 
@@ -41,8 +41,14 @@ The CSV rows marked SAMPLE DATA must be checked against the official websites be
 
 ## Notes
 
-- `python seed.py` deletes and recreates every table, so registered accounts are wiped. Run it after pulling a schema change (e.g. the new `target_country` column).
+- `python seed.py` deletes and recreates every table, so registered accounts are wiped. Back up `app.db` before reseeding. The app also applies small profile-column migrations when a student opens their profile.
 - `static/app.js` handles live filters, the "/" search shortcut, password peek and submit spinners.
 - The map needs internet (D3 and the world outline load from a CDN).
 - Photos: drop files named like `university-of-edinburgh.jpg` into `static/img/universities/`, or paste an official-website photo URL into `data/university_images.json` (`"image"`). With neither, the site loads the Wikipedia lead photo, then a live preview of the official site, then shows the flag.
 - The home globe uses the same D3 CDN as the map and falls back to hiding itself offline.
+- Opportunity comparison stores up to three selections in this browser only; it does not add them to the student account.
+- Replace the development `SECRET_KEY` with a private environment variable before deploying publicly.
+
+## Compare opportunities
+
+On the search results page, select **Compare** on two or three listings. The shortlist stays in the current browser while you browse other result pages. Choose **Compare now** to review each opportunity side by side, or **Clear** to start over. Comparison selections are stored in browser local storage and are not synced to an account or another device.

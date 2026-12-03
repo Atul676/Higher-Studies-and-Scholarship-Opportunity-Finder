@@ -157,6 +157,67 @@
     }), { rootMargin: "200px" });
     covers.forEach((c) => lo.observe(c));
   } else covers.forEach(loadCover);
+
+  // Keep a small comparison shortlist across search pages and browser refreshes.
+  const compareKey = "studyfinder-compare";
+  const compareButtons = $$(".compare-toggle");
+  const tray = $("#compareTray"), count = $("#compareCount"), openCompare = $("#openCompare");
+  const dialog = $("#compareDialog"), content = $("#compareContent");
+  let shortlist = [];
+  try { shortlist = JSON.parse(localStorage.getItem(compareKey) || "[]"); } catch (e) { shortlist = []; }
+  if (!Array.isArray(shortlist)) shortlist = [];
+  shortlist = shortlist.filter((item) => item && Number.isInteger(Number(item.id))).slice(0, 3);
+  const persistCompare = () => { try { localStorage.setItem(compareKey, JSON.stringify(shortlist)); } catch (e) { /* storage unavailable */ } };
+  const syncCompare = () => {
+    compareButtons.forEach((button) => {
+      try {
+        const selected = shortlist.some((item) => Number(item.id) === Number(JSON.parse(button.dataset.compare).id));
+        button.setAttribute("aria-pressed", String(selected));
+        button.querySelector("span").textContent = selected ? "Added" : "Compare";
+        button.classList.toggle("is-compared", selected);
+      } catch (e) { /* ignore malformed listing data */ }
+    });
+    if (tray) tray.hidden = shortlist.length === 0;
+    if (count) count.textContent = String(shortlist.length);
+    if (openCompare) openCompare.disabled = shortlist.length < 2;
+  };
+  const renderCompare = () => {
+    if (!content) return;
+    const fields = [["Institution", "institution"], ["Destination", "country"], ["Degree", "degree"], ["Subject", "subject"], ["Funding", "funding"], ["Funding amount", "amount"], ["Deadline", "deadline"]];
+    const table = document.createElement("table");
+    table.className = "compare-table";
+    const head = table.createTHead().insertRow();
+    const label = document.createElement("th"); label.scope = "col"; label.textContent = "Details"; head.append(label);
+    shortlist.forEach((item) => {
+      const th = document.createElement("th"); th.scope = "col";
+      const link = document.createElement("a");
+      link.href = typeof item.url === "string" && /^\/opportunity\/\d+$/.test(item.url) ? item.url : "#";
+      link.textContent = item.title; th.append(link); head.append(th);
+    });
+    const body = table.createTBody();
+    fields.forEach(([labelText, key]) => {
+      const row = body.insertRow();
+      const title = row.insertCell(); title.textContent = labelText;
+      shortlist.forEach((item) => { const cell = row.insertCell(); cell.textContent = item[key] == null || item[key] === "" ? "Not listed" : String(item[key]); });
+    });
+    content.replaceChildren(table);
+  };
+  compareButtons.forEach((button) => button.addEventListener("click", () => {
+    let item;
+    try { item = JSON.parse(button.dataset.compare); } catch (e) { return; }
+    const existing = shortlist.findIndex((entry) => Number(entry.id) === Number(item.id));
+    if (existing >= 0) shortlist.splice(existing, 1);
+    else if (shortlist.length >= 3) { button.title = "You can compare up to 3 opportunities. Remove one first."; return; }
+    else shortlist.push(item);
+    persistCompare(); syncCompare();
+  }));
+  if (openCompare && dialog) openCompare.addEventListener("click", () => { renderCompare(); dialog.showModal(); });
+  const closeCompare = $("#closeCompare");
+  if (closeCompare && dialog) closeCompare.addEventListener("click", () => dialog.close());
+  if (dialog) dialog.addEventListener("click", (event) => { if (event.target === dialog) dialog.close(); });
+  const clearCompare = $("#clearCompare");
+  if (clearCompare) clearCompare.addEventListener("click", () => { shortlist = []; persistCompare(); syncCompare(); });
+  syncCompare();
 })();
 document.addEventListener("DOMContentLoaded", () => {
   const select = document.getElementById("undergraduate_program");
@@ -171,158 +232,4 @@ document.addEventListener("DOMContentLoaded", () => {
   };
   select.addEventListener("change", syncOther);
   syncOther();
-});
-
-// Scroll path: the decorative line on the home page draws itself as you scroll.
-document.addEventListener("DOMContentLoaded", () => {
-  const path = document.getElementById("journeyPath");
-  if (!path || !path.getTotalLength || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const len = path.getTotalLength();
-  path.style.strokeDasharray = len + " " + len;
-  const draw = () => {
-    const max = document.documentElement.scrollHeight - window.innerHeight;
-    const pct = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
-    path.style.strokeDashoffset = len - len * pct;
-  };
-  window.addEventListener("scroll", draw, { passive: true });
-  window.addEventListener("resize", draw);
-  draw();
-});
-
-
-// Scroll progress bar, card 3D tilt + spotlight glow, and live password strength gate.
-document.addEventListener("DOMContentLoaded", () => {
-  const tracker = document.getElementById("scroll-tracker");
-  if (tracker) {
-    const updateTracker = () => {
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      const pct = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
-      tracker.style.transform = `scaleX(${pct})`;
-    };
-    window.addEventListener("scroll", updateTracker, { passive: true });
-    window.addEventListener("resize", updateTracker);
-    updateTracker();
-  }
-
-  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (!reduceMotion) {
-    document.querySelectorAll(".tilt-card").forEach((card) => {
-      card.addEventListener("mousemove", (e) => {
-        const rect = card.getBoundingClientRect();
-        const x = e.clientX - rect.left;
-        const y = e.clientY - rect.top;
-        card.style.setProperty("--mouse-x", `${x}px`);
-        card.style.setProperty("--mouse-y", `${y}px`);
-        const rx = ((y - rect.height / 2) / (rect.height / 2)) * -4;
-        const ry = ((x - rect.width / 2) / (rect.width / 2)) * 4;
-        card.style.transform = `perspective(1000px) rotateX(${rx}deg) rotateY(${ry}deg) scale3d(1.012,1.012,1.012)`;
-      });
-      card.addEventListener("mouseleave", () => {
-        card.style.transform = "perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1,1,1)";
-      });
-    });
-  }
-
-  const pwField = document.getElementById("password");
-  const pwRules = {
-    pwLen: (v) => v.length >= 6,
-    pwUpper: (v) => /[A-Z]/.test(v),
-    pwSymbol: (v) => /[!@#$%^&*(),.?":{}|<>_\-+=\[\]\\\/~`]/.test(v),
-  };
-  if (pwField && document.getElementById("pwRules")) {
-    const updatePwRules = () => {
-      const val = pwField.value;
-      Object.entries(pwRules).forEach(([id, test]) => {
-        const el = document.getElementById(id);
-        if (el) el.classList.toggle("pass", test(val));
-      });
-    };
-    pwField.addEventListener("input", updatePwRules);
-    updatePwRules();
-  }
-
-  // Expressive typography: staggered word entrance on the hero headline.
-  const heroStage = document.querySelector(".hero-stage");
-  const heroTitle = heroStage ? heroStage.querySelector("h1") : null;
-  if (heroStage && heroTitle && !reduceMotion) {
-    const words = heroTitle.textContent.trim().split(/\s+/);
-    heroTitle.setAttribute("aria-label", heroTitle.textContent.trim());
-    heroTitle.textContent = "";
-    words.forEach((word, idx) => {
-      const clip = document.createElement("span");
-      clip.className = "hero-word-clip";
-      clip.setAttribute("aria-hidden", "true");
-      const span = document.createElement("span");
-      span.className = "hero-word";
-      span.style.setProperty("--wd", `${idx * 45}ms`);
-      span.textContent = word;
-      clip.appendChild(span);
-      heroTitle.appendChild(clip);
-      if (idx < words.length - 1) heroTitle.appendChild(document.createTextNode(" "));
-    });
-    requestAnimationFrame(() => heroStage.classList.add("is-typed"));
-  } else if (heroStage) {
-    heroStage.classList.add("is-typed");
-  }
-
-  // Scrollytelling parallax + interactive 3D globe cursor tilt.
-  const globeWrap = document.getElementById("globeWrap");
-  if (heroStage && globeWrap && !reduceMotion) {
-    let gx = 0;
-    let gy = 0;
-    let scrollShift = 0;
-    const applyGlobeTransform = () => {
-      globeWrap.style.transform =
-        `perspective(900px) translate3d(0, ${scrollShift.toFixed(1)}px, 0) rotateX(${gx.toFixed(2)}deg) rotateY(${gy.toFixed(2)}deg)`;
-    };
-    heroStage.addEventListener("mousemove", (e) => {
-      const rect = heroStage.getBoundingClientRect();
-      const nx = (e.clientX - rect.left) / rect.width - 0.5;
-      const ny = (e.clientY - rect.top) / rect.height - 0.5;
-      gx = -ny * 7;
-      gy = nx * 7;
-      applyGlobeTransform();
-    });
-    heroStage.addEventListener("mouseleave", () => {
-      gx = 0;
-      gy = 0;
-      applyGlobeTransform();
-    });
-    const onParallaxScroll = () => {
-      scrollShift = Math.min(28, window.scrollY * 0.06);
-      applyGlobeTransform();
-    };
-    window.addEventListener("scroll", onParallaxScroll, { passive: true });
-    onParallaxScroll();
-  }
-
-  // Magnetic micro-interaction on the hero search CTA button.
-  const heroGo = document.querySelector(".sp-go");
-  if (heroGo && !reduceMotion) {
-    heroGo.addEventListener("mousemove", (e) => {
-      const r = heroGo.getBoundingClientRect();
-      const dx = (e.clientX - (r.left + r.width / 2)) * 0.14;
-      const dy = (e.clientY - (r.top + r.height / 2)) * 0.14;
-      heroGo.style.transform = `translate3d(${dx.toFixed(1)}px, ${(dy - 2).toFixed(1)}px, 0) scale(1.02)`;
-    });
-    heroGo.addEventListener("mouseleave", () => {
-      heroGo.style.transform = "";
-    });
-  }
-
-  // Smooth page transitions for internal same-origin navigation.
-  if (!reduceMotion) {
-    window.addEventListener("pageshow", () => document.body.classList.remove("is-leaving"));
-    document.addEventListener("click", (e) => {
-      if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-      const link = e.target.closest("a[href]");
-      if (!link) return;
-      const href = link.getAttribute("href");
-      if (!href || href.startsWith("#") || link.dataset.bsToggle || link.target === "_blank" || link.hasAttribute("download")) return;
-      if (link.origin !== window.location.origin || !/^https?:$/.test(link.protocol)) return;
-      e.preventDefault();
-      document.body.classList.add("is-leaving");
-      setTimeout(() => { window.location.href = link.href; }, 160);
-    });
-  }
 });
