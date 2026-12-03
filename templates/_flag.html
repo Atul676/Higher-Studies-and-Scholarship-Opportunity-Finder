@@ -7,7 +7,7 @@
 {# Cover layers: flag + tint, photo (filled by static/app.js when not known), initials, flag badge #}
 {% macro cover_layers(cv, country) -%}
 <span class="cover-flag" {% if cv.flag %}style="background-image:url('{{ cv.flag }}')"{% endif %}></span>
-<img class="cover-photo{{ ' is-loaded' if cv.image or cv.official }}" alt="" loading="lazy" decoding="async" {% if cv.image or cv.official %}src="{{ cv.image or cv.official }}"{% endif %}>
+<img class="cover-photo{{ ' is-loaded' if cv.image or cv.official }}{{ ' is-logo' if cv.is_logo }}" alt="" loading="lazy" decoding="async" {% if cv.image or cv.official %}src="{{ cv.image or cv.official }}"{% endif %}>
 <span class="crest">{{ cv.initials }}</span>
 {% if cv.flag_small %}<img class="flag-badge" src="{{ cv.flag_small }}" alt="Flag of {{ country }}">{% endif %}
 <a class="cover-credit" href="#" target="_blank" rel="noopener noreferrer" hidden></a>

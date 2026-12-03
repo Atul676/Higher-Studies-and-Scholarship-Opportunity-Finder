@@ -1,6 +1,8 @@
 """Unit tests for seed.py CSV ingestion and schema initialization."""
 
 from pathlib import Path
+import csv
+import io
 import sqlite3
 
 import pytest
@@ -29,16 +31,17 @@ def _prepare_seed_workdir(tmp_path, csv_text, monkeypatch):
 
 def test_seed_main_loads_real_repository_csv(tmp_path, monkeypatch, capsys):
     real_csv = (REPO_ROOT / "data" / "opportunities.csv").read_text(encoding="utf-8")
+    expected = len(list(csv.DictReader(io.StringIO(real_csv))))
     _prepare_seed_workdir(tmp_path, real_csv, monkeypatch)
 
     seed.main()
     captured = capsys.readouterr().out
-    assert "Done. Loaded 25 opportunities." in captured
+    assert f"Done. Loaded {expected} opportunities." in captured
 
     conn = database.get_db()
     rows = conn.execute("SELECT * FROM opportunities").fetchall()
     conn.close()
-    assert len(rows) == 25
+    assert len(rows) == expected
     chevening = next(r for r in rows if r["title"] == "Chevening Scholarship")
     assert chevening["funding_amount"] is None
     assert chevening["min_gpa_percent"] == 60.0

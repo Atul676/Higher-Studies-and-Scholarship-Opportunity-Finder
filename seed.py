@@ -5,6 +5,7 @@ Run once at the start, and again whenever the CSV changes:
 (This deletes and recreates all tables.)
 """
 import csv
+import re
 from database import get_db
 
 COLUMNS = ["type", "title", "institution", "country", "degree_level", "subject",
@@ -27,7 +28,13 @@ def main():
                 if v == "":
                     v = None
                 elif col in NUMBER_COLUMNS:
-                    v = float(v)
+                    try:
+                        v = float(v)
+                    except ValueError:
+                        m = re.match(r"[-+]?\d+(?:\.\d+)?", v)
+                        if not m:
+                            raise
+                        v = float(m.group(0))
                 values.append(v)
             conn.execute(
                 f"INSERT INTO opportunities ({', '.join(COLUMNS)}) "
